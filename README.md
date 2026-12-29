@@ -2,7 +2,7 @@
 
 Jouez huit gestes de podorythmie québécoise sur une piste MIDI. La version 0.1.0 fournit un instrument LV2 et VST3 avec des sons témoins synthétiques. Les enregistrements de pieds sur bois sont prévus au prochain jalon.
 
-[Télécharger la version](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.1.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
+[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/) · [Windows 0.1.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.1.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
 
 ## Jouer un premier coup dans Ardour
 

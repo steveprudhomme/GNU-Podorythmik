@@ -2,7 +2,7 @@
 
 Play eight Québec foot-percussion strokes on a MIDI track. Version 0.1.0 provides LV2 and VST3 instruments with synthetic test sounds. Recorded wooden-board kits are planned.
 
-[Get the release](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.1.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
+[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/?lang=en) · [Windows 0.1.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.1.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
 
 ## Play a heel stroke in Ardour
 

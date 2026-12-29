@@ -1,0 +1,31 @@
+name: Web demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Emscripten
+        run: sudo apt-get update -qq && sudo apt-get install -y emscripten
+      - name: Build static site
+        run: bash tools/build-web.sh
+      - name: Test WASM audio
+        run: node tests/web-engine.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+      - id: deploy
+        uses: actions/deploy-pages@v4
