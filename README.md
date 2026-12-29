@@ -4,7 +4,7 @@ Jouez trois gestes avec 17 frappes de Philippe Jetté. Les touches **1, 2 et 3**
 
 [Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/jouer/) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
 
-Sous les trois touches, cliquez sur **Jouer le tic-et-tac** pour entendre la boucle avant droit, gauche, arrière droit, silence. Le fichier MIDI est téléchargeable au même endroit.
+Sous les trois touches, cliquez sur **Jouer le tic-et-tac** pour entendre la boucle avant droit, gauche, arrière droit, silence. Réglez le tempo de 40 à 180 BPM, même pendant la lecture. Le bouton **Revenir à 133 BPM** rétablit le tempo initial. Le fichier MIDI à 133 BPM est téléchargeable au même endroit.
 
 ## Jouer un premier coup dans Ardour
 

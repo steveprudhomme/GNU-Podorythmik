@@ -12,6 +12,19 @@ const gesture = {
 const pads = [];
 let looping = false;
 let pattern;
+const tempo = byId("tempo");
+function updateTempo() {
+  const bpm = tempo.valueAsNumber;
+  byId("tempo-value").value = bpm + " BPM";
+  tempo.setAttribute("aria-valuetext", bpm + " BPM");
+  byId("tempo-default").disabled = tempo.value === tempo.defaultValue;
+  if (looping) startup.then(node => node.port.postMessage({bpm}));
+}
+tempo.oninput = updateTempo;
+byId("tempo-default").onclick = () => {
+  tempo.value = tempo.defaultValue;
+  updateTempo();
+};
 function transportLabel() {
   const button = byId("transport");
   button.textContent = lang === "fr"
@@ -23,9 +36,10 @@ function translate() {
   const t = labels[lang];
   document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
   transportLabel();
+  byId("tempo-default").textContent = lang === "fr" ? "Revenir à 133 BPM" : "Reset to 133 BPM";
   byId("pattern-info").textContent = lang === "fr"
-    ? "Avant droit → gauche → arrière droit → 0 (silence). Quatre croches à 133 BPM."
-    : "Right front → left → right back → 0 (rest). Four eighth notes at 133 BPM.";
+    ? "Avant droit → gauche → arrière droit → 0 (silence). Quatre croches par cycle."
+    : "Right front → left → right back → 0 (rest). Four eighth notes per cycle.";
   byId("download").textContent = lang === "fr" ? "Télécharger le MIDI" : "Download MIDI";
   byId("intro").textContent = t[0];
   byId("board-title").textContent = t[1];
@@ -77,7 +91,7 @@ async function readPattern() {
   const bytes = new Uint8Array(await response.arrayBuffer());
   const header = new DataView(bytes.buffer);
   const ppq = header.getUint16(12);
-  let pos = 22, tick = 0, tempo = 500000;
+  let pos = 22, tick = 0;
   const notes = [];
   function variable() {
     let value = 0;
@@ -93,9 +107,8 @@ async function readPattern() {
     const status = bytes[pos++];
     if (status === 255) {
       const type = bytes[pos++], size = variable();
-      if (type === 81) tempo = bytes[pos] * 65536 + bytes[pos+1] * 256 + bytes[pos+2];
       if (type === 47 && notes.length && tick > 0)
-        return {notes, ticks: tick, secondsPerTick: tempo / 1000000 / ppq};
+        return {notes, ticks: tick, ppq};
       pos += size;
     } else if ((status & 240) === 144 || (status & 240) === 128) {
       const note = bytes[pos++], velocity = bytes[pos++];
@@ -111,7 +124,7 @@ byId("transport").onclick = async () => {
     const node = await audio();
     if (!looping) pattern ??= await readPattern();
     looping = !looping;
-    node.port.postMessage({loop: looping ? pattern : null});
+    node.port.postMessage({loop: looping ? pattern : null, bpm: tempo.valueAsNumber});
     transportLabel();
   } catch (error) { byId("status").textContent = labels[lang][13] + " · " + error.message; }
   finally { button.disabled = false; }

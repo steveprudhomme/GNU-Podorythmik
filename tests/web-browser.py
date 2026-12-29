@@ -41,9 +41,18 @@ with webdriver.Chrome(options=options) as browser:
     browser.find_element(By.ID, "language").click()
     assert browser.find_element(By.TAG_NAME, "html").get_attribute("lang") == "en"
     transport = browser.find_element(By.ID, "transport")
+    tempo = browser.find_element(By.ID, "tempo")
+    assert tempo.get_property("value") == "133"
+    tempo.send_keys(Keys.HOME)
+    assert browser.find_element(By.ID, "tempo-value").text == "40 BPM"
     transport.click()
     wait.until(lambda d: transport.get_attribute("aria-pressed") == "true")
+    tempo.send_keys(Keys.ARROW_RIGHT)
+    assert tempo.get_property("value") == "41"
     for pad in pads:
         wait.until(lambda d: "hit" in pad.get_attribute("class").split())
+    browser.find_element(By.ID, "tempo-default").click()
+    assert tempo.get_property("value") == "133"
+    assert transport.get_attribute("aria-pressed") == "true"
     transport.click()
     wait.until(lambda d: transport.get_attribute("aria-pressed") == "false")

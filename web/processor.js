@@ -10,8 +10,15 @@ class BoardProcessor extends AudioWorkletProcessor {
     this.port.onmessage = ({data}) => {
       if ("loop" in data) {
         this.loop = data.loop;
+        if (this.loop) this.secondsPerTick = 60 / (data.bpm * this.loop.ppq);
         this.origin = currentFrame;
         this.event = 0;
+      } else if ("bpm" in data) {
+        if (!this.loop) return;
+        const elapsedTicks = (currentFrame - this.origin) / (sampleRate * this.secondsPerTick);
+        this.secondsPerTick = 60 / (data.bpm * this.loop.ppq);
+        // Preserve musical position, even during the rest before the next cycle.
+        this.origin = currentFrame - elapsedTicks * sampleRate * this.secondsPerTick;
       } else this.engine.strike(data.note, data.velocity);
     };
     this.port.postMessage("ready");
@@ -22,7 +29,8 @@ class BoardProcessor extends AudioWorkletProcessor {
     for (let start = 0; start < left.length;) {
       let frames = Math.min(128, left.length - start);
       if (this.loop) {
-        const {notes, ticks, secondsPerTick} = this.loop;
+        const {notes, ticks} = this.loop;
+        const secondsPerTick = this.secondsPerTick;
         const hit = notes[this.event];
         const due = Math.round(this.origin + hit.tick * secondsPerTick * sampleRate);
         const until = due - currentFrame - start;
