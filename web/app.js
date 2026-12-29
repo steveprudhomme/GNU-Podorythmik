@@ -1,14 +1,14 @@
 const byId = id => document.getElementById(id);
 const labels = {
-  fr: ["Jouez neuf frappes de podorythmie enregistrées par Philippe Jetté. Les gestes indiqués décrivent chaque passage.", "Planche de pratique", "Touchez une case ou utilisez les touches de 1 à 9.", "Gauche", "Droit", "Talon", "Pointe", "À plat", "Frotté", "Brancher un clavier MIDI", "Aucune entrée MIDI détectée.", "Entrées MIDI", "MIDI indisponible", "Audio indisponible"],
-  en: ["Play nine Québec foot-percussion recordings by Philippe Jetté. Gesture labels describe each passage.", "Practice board", "Tap a pad or use keys 1 to 9.", "Left", "Right", "Heel", "Toe", "Flat", "Brush", "Connect a MIDI keyboard", "No MIDI inputs detected.", "MIDI inputs", "MIDI unavailable", "Audio unavailable"]
+  fr: ["Jouez neuf frappes de podorythmie enregistrées par Philippe Jetté.", "Planche de pratique", "Touchez une case ou utilisez les touches de 1 à 9.", "Gauche", "Droit", "Talon", "Pointe", "À plat", "Frotté", "Brancher un clavier MIDI", "Aucune entrée MIDI détectée.", "Entrées MIDI", "MIDI indisponible", "Audio indisponible"],
+  en: ["Play nine Québec foot-percussion recordings by Philippe Jetté.", "Practice board", "Tap a pad or use keys 1 to 9.", "Left", "Right", "Heel", "Toe", "Flat", "Brush", "Connect a MIDI keyboard", "No MIDI inputs detected.", "MIDI inputs", "MIDI unavailable", "Audio unavailable"]
 };
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
 let context, startup, midi;
 const takeIds = ["A1","A2","B1","B2","C1","C2","D1","D2","D3"];
-const passage = {
-  fr: ["Pied droit", "Pied droit", "Avant / arrière droit", "Avant / arrière droit", "Arrière droit / gauche", "Arrière droit / gauche", "Passage avant droit", "Passage avant droit", "Passage avant droit"],
-  en: ["Right foot", "Right foot", "Right front / back", "Right front / back", "Right back / left", "Right back / left", "Right front passage", "Right front passage", "Right front passage"]
+const gesture = {
+  fr: ["Pied droit", "Pied droit", "Pied droit avant", "Pied droit avant", "Pied droit arrière", "Pied droit avant", "Pied droit arrière", "Pied gauche", "Pied droit avant"],
+  en: ["Right foot", "Right foot", "Right foot \u00b7 front", "Right foot \u00b7 front", "Right foot \u00b7 back", "Right foot \u00b7 front", "Right foot \u00b7 back", "Left foot", "Right foot \u00b7 front"]
 };
 const pads = [];
 function translate() {
@@ -21,7 +21,7 @@ function translate() {
   byId("language").lang = lang === "fr" ? "en" : "fr";
   byId("midi").textContent = t[9];
   pads.forEach((pad, i) => {
-    pad.lastElementChild.textContent = takeIds[i] + " · " + passage[lang][i];
+    pad.lastElementChild.textContent = takeIds[i] + " · " + gesture[lang][i];
   });
   byId("status").textContent = "";
   if (midi) connectInputs();

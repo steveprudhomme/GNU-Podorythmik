@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.3.1 — 2026-12-29
+
+- Identifier les gestes individuels des prises B, C et D sur la planche Web et dans la référence MIDI.
+
 ## 0.3.0 — 2026-12-29
 
 - Neuf prises acoustiques de Philippe Jetté jouables sur les notes MIDI 48 à 56 en LV2, VST3 et sur GitHub Pages. Les sons témoins restent accessibles aux notes 36 à 43.
