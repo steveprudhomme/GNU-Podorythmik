@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.8.0 — 2026-12-29
+
+- Adoucir les fins des 19 prises, humaniser la dynamique et doser une ambiance stéréo. La boucle Web offre aussi une variation de placement sans dérive du tempo.
+
 ## 0.7.0 — 2026-12-29
 
 - Saisir directement le tempo en BPM avant ou pendant la lecture.

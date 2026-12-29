@@ -8,6 +8,7 @@ namespace podo {
 class Engine {
 public:
     explicit Engine(double rate, unsigned seed = 1);
+    void setExpression(float human, float room) noexcept;
     void reset() noexcept;
     void prepare(double rate);
     void strike(unsigned note, unsigned velocity) noexcept;
@@ -34,6 +35,15 @@ private:
         unsigned last{8};
     };
     std::array<Bag, 3> bags{};
+    // Four damped, coupled reflections. Delay storage is fixed before rendering.
+    struct Delay {
+        std::array<float, 8192> buffer{};
+        unsigned length{}, pos{};
+        float filtered{}, feedback{};
+    };
+    std::array<Delay, 4> delays{};
+    float humanAmount{}, roomTarget{}, roomMix{}, smoothing{}, damping{};
+    std::minstd_rand expressionRng;
     std::minstd_rand rng;
     unsigned draw(unsigned gesture) noexcept;
     unsigned nextVoice{};

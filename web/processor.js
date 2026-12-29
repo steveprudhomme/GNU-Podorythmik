@@ -6,13 +6,19 @@ class BoardProcessor extends AudioWorkletProcessor {
     this.engine.setup(sampleRate, (Math.random() * 0xffffffff) >>> 0);
     this.left = new Float32Array(this.engine.memory.buffer, this.engine.left_buffer(), 128);
     this.right = new Float32Array(this.engine.memory.buffer, this.engine.right_buffer(), 128);
+    this.human = 0;
+    this.timingVariation = 0;
     this.loop = null;
     this.port.onmessage = ({data}) => {
-      if ("loop" in data) {
+      if ("expression" in data) {
+        this.human = data.expression.human;
+        this.engine.expression(this.human, data.expression.room);
+      } else if ("loop" in data) {
         this.loop = data.loop;
         if (this.loop) this.secondsPerTick = 60 / (data.bpm * this.loop.ppq);
         this.origin = currentFrame;
         this.event = 0;
+        this.timingVariation = 0;
       } else if ("bpm" in data) {
         if (!this.loop) return;
         const elapsedTicks = (currentFrame - this.origin) / (sampleRate * this.secondsPerTick);
@@ -32,11 +38,13 @@ class BoardProcessor extends AudioWorkletProcessor {
         const {notes, ticks} = this.loop;
         const secondsPerTick = this.secondsPerTick;
         const hit = notes[this.event];
-        const due = Math.round(this.origin + hit.tick * secondsPerTick * sampleRate);
+        const offset = this.timingVariation * this.human * 0.006 * sampleRate;
+        const due = Math.round(this.origin + hit.tick * secondsPerTick * sampleRate + offset);
         const until = due - currentFrame - start;
         if (until <= 0) {
           this.engine.strike(hit.note, hit.velocity);
           this.port.postMessage({note: hit.note});
+          this.timingVariation = Math.random() - Math.random();
           if (++this.event === notes.length) {
             this.event = 0;
             this.origin += ticks * secondsPerTick * sampleRate;

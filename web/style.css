@@ -17,3 +17,10 @@ footer { justify-content:flex-start; flex-wrap:wrap }
 #tempo-value { width:5em; padding:.45rem; font:inherit; font-variant-numeric:tabular-nums; border:1px solid #736954; border-radius:6px; background:#fffaf0 }
 #tempo:focus-visible { outline:3px solid #145780; outline-offset:3px }
 #tempo-default:disabled { opacity:.65; cursor:default }
+
+#humanize[aria-pressed="true"] { background:#275646; color:white }
+.effect { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; margin-top:.9rem }
+.effect label { min-width:9em }
+.effect input { accent-color:#275646 }
+.effect output { font-variant-numeric:tabular-nums }
+#sound-title { margin-bottom:.75rem }

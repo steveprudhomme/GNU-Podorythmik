@@ -10,5 +10,11 @@
 <input id="tempo" aria-label="Tempo (BPM)" type="range" min="40" max="180" step="1" value="133" aria-valuetext="133 BPM">
 <button id="tempo-default" type="button" disabled>Revenir à 133 BPM</button>
 </div><button id="transport" aria-pressed="false">Jouer le tic-et-tac</button> <a id="download" href="./tic-et-tac.mid" download>MIDI ↓</a></section>
+<section aria-labelledby="sound-title"><h2 id="sound-title">Son</h2>
+<button id="humanize" type="button" aria-pressed="false">Humaniser</button>
+<div class="effect"><label for="intensity" id="intensity-label">Intensité</label>
+<input id="intensity" type="range" min="0" max="100" value="50" disabled><output for="intensity" id="intensity-value">50 %</output></div>
+<div class="effect"><label for="room" id="room-label">Ambiance de pièce</label>
+<input id="room" type="range" min="0" max="100" value="0"><output for="room" id="room-value">0 %</output></div></section>
 <footer><button id="midi">MIDI</button><output id="status" aria-live="polite"></output></footer>
 </main><script type="module" src="./app.js"></script></body></html>

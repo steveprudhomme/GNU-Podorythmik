@@ -38,6 +38,27 @@ byId("tempo-default").onclick = () => {
   tempo.value = tempo.defaultValue;
   updateTempo();
 };
+function expressionSettings() {
+  return {
+    human: byId("humanize").getAttribute("aria-pressed") === "true" ? byId("intensity").valueAsNumber / 100 : 0,
+    room: byId("room").valueAsNumber / 100
+  };
+}
+function updateExpression() {
+  const enabled = byId("humanize").getAttribute("aria-pressed") === "true";
+  byId("intensity").disabled = !enabled;
+  for (const id of ["intensity", "room"]) {
+    byId(id + "-value").value = byId(id).value + " %";
+    byId(id).setAttribute("aria-valuetext", byId(id).value + " %");
+  }
+  if (startup) startup.then(node => node.port.postMessage({expression: expressionSettings()})).catch(() => {});
+}
+byId("humanize").onclick = () => {
+  const button = byId("humanize");
+  button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+  updateExpression();
+};
+byId("intensity").oninput = byId("room").oninput = updateExpression;
 function transportLabel() {
   const button = byId("transport");
   button.textContent = lang === "fr"
@@ -47,6 +68,10 @@ function transportLabel() {
 }
 function translate() {
   const t = labels[lang];
+  byId("sound-title").textContent = lang === "fr" ? "Son" : "Sound";
+  byId("humanize").textContent = lang === "fr" ? "Humaniser" : "Humanize";
+  byId("intensity-label").textContent = lang === "fr" ? "Intensité" : "Intensity";
+  byId("room-label").textContent = lang === "fr" ? "Ambiance de pièce" : "Room ambience";
   document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
   transportLabel();
   byId("tempo-default").textContent = lang === "fr" ? "Revenir à 133 BPM" : "Reset to 133 BPM";
@@ -79,6 +104,7 @@ async function loadEngine() {
     node.onprocessorerror = () => reject(Error("AudioWorklet"));
   });
   node.port.onmessage = ({data}) => { if (looping) flash(data.note); };
+  node.port.postMessage({expression: expressionSettings()});
   node.connect(context.destination);
   return node;
 }

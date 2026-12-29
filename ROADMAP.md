@@ -8,9 +8,9 @@
 | 0.2.0 · Démo Web | Moteur partagé et interface bilingue sur GitHub Pages | Jouer par Web MIDI, clavier et toucher depuis le chemin public |
 | Manuels | Publier les cartes DITA en HTML et PDF | Tester les liens et faire suivre le tutoriel par une personne débutante |
 
-## Prochains travaux sur le son
+## Travail sur le son — version 0.8.0
 
-Ces trois améliorations sont prévues pour la planche Web et les greffons LV2 et VST3. Les valeurs proposées servent de points de départ aux essais d’écoute.
+Les trois fonctions sont livrées sur le Web et dans les greffons. Les essais d’écoute ci-dessous restent disponibles pour évaluer et affiner les réglages. Les 19 WAV ont reçu un fondu de 13 à 25 ms. Humaniser varie la vélocité de ±4 unités au maximum et le placement dans la boucle Web de ±6 ms. L’ambiance utilise quatre réflexions couplées et une décroissance nominale de 0,36 s.
 
 ### 1. Adoucir la fin de chaque prise
 

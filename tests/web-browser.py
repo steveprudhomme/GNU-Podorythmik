@@ -60,5 +60,18 @@ with webdriver.Chrome(options=options) as browser:
     assert tempo.get_property("value") == "133"
     assert transport.get_attribute("aria-pressed") == "true"
     assert field.get_property("value") == "133"
+    human = browser.find_element(By.ID, "humanize")
+    intensity = browser.find_element(By.ID, "intensity")
+    assert not intensity.is_enabled()
+    human.click()
+    assert human.get_attribute("aria-pressed") == "true" and intensity.is_enabled()
+    intensity.send_keys(Keys.END)
+    room = browser.find_element(By.ID, "room")
+    room.send_keys(Keys.END)
+    assert browser.find_element(By.ID, "room-value").text == "100 %"
+    assert transport.get_attribute("aria-pressed") == "true"
+    room.send_keys(Keys.HOME)
+    human.click()
+    assert not intensity.is_enabled()
     transport.click()
     wait.until(lambda d: transport.get_attribute("aria-pressed") == "false")

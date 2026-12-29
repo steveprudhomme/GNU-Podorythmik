@@ -2,9 +2,13 @@
 
 Play three gestures with 17 shuffled recordings by Philippe Jetté. Use keys **1–3** or MIDI notes **60–62** for right front, left and right back. [MIDI reference](docs/midi.md)
 
-[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/jouer/?lang=en) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
+[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/jouer/?lang=en) · [Windows 0.8.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.8.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
 
 Click **Play tic-et-tac** below the three pads to loop right front, left, right back and a rest. Type a tempo or move the slider from 40 to 180 BPM during practice. Select **Reset to 133 BPM** to restore the default. Use **Download MIDI** to save the exercise.
+
+## Compare two sounds
+
+Start the loop. Select **Humanize** and move **Intensity** to vary stroke dynamics and loop timing. Raise **Room ambience** to hear short stereo reflections. Set it to 0% to compare with the dry sound. Live notes respond immediately. In Ardour, use the three plug-in parameters.
 
 ## Play a heel stroke in Ardour
 

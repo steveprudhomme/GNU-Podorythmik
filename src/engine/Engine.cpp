@@ -1,9 +1,10 @@
 #include "Engine.hpp"
 #include <cmath>
+#include <algorithm>
 #include "Jette.hpp"
 
 namespace podo {
-Engine::Engine(double rate, unsigned seed) : rng(seed) {
+Engine::Engine(double rate, unsigned seed) : expressionRng(seed ^ 7919u), rng(seed) {
     // Synthetic calibration taps at 24 kHz. Build once, outside the audio callback.
     for (unsigned key = 0; key < bank.size(); ++key) {
         for (unsigned layer = 0; layer < 2; ++layer) {
@@ -21,10 +22,29 @@ Engine::Engine(double rate, unsigned seed) : rng(seed) {
     prepare(rate);
 }
 void Engine::prepare(double rate) {
-    step = 24000.0 / (rate > 0 ? rate : 48000.0);
+    rate = rate > 0 ? rate : 48000;
+    step = 24000.0 / rate;
+    constexpr double seconds[] = {0.0113, 0.0179, 0.0237, 0.0311};
+    for (unsigned i = 0; i < delays.size(); ++i) {
+        auto& d = delays[i];
+        d.length = static_cast<unsigned>(std::clamp(std::round(rate * seconds[i]), 1.0, double(d.buffer.size())));
+        d.feedback = static_cast<float>(std::pow(0.001, d.length / (rate * 0.36)));
+    }
+    smoothing = static_cast<float>(1 - std::exp(-1 / (rate * 0.010)));
+    damping = static_cast<float>(1 - std::exp(-6.28318530718 * 4200 / rate));
     reset();
 }
+void Engine::setExpression(float human, float room) noexcept {
+    humanAmount = std::clamp(human, 0.0f, 1.0f);
+    roomTarget = std::clamp(room, 0.0f, 1.0f);
+}
 void Engine::reset() noexcept {
+    roomMix = roomTarget;
+    for (auto& d : delays) {
+        d.buffer.fill(0);
+        d.filtered = 0;
+        d.pos = 0;
+    }
     voices = {};
     rotation = {};
     bags = {};
@@ -47,6 +67,13 @@ unsigned Engine::draw(unsigned gesture) noexcept {
 }
 void Engine::strike(unsigned note, unsigned velocity) noexcept {
     if (velocity == 0 || velocity > 127) return;
+    if (humanAmount > 0) {
+        // Difference of independent draws yields small changes more often than extremes.
+        const double first = expressionRng();
+        const double variation = (first - expressionRng()) / expressionRng.max();
+        velocity = static_cast<unsigned>(std::clamp(int(velocity) +
+            int(std::lround(4 * humanAmount * variation)), 1, 127));
+    }
     const bool gesture = note >= 60 && note <= 62;
     if (gesture || (note >= 48 && note <= 56)) {
         const auto& take = recordings::bank[gesture ? draw(note - 60) : note - 48];
@@ -93,6 +120,26 @@ void Engine::render(float* left, float* right, unsigned frames) noexcept {
             voice.position += step;
             if (voice.position >= length - 1) voice.sample = nullptr;
         }
+        roomMix += smoothing * (roomTarget - roomMix);
+        if (roomTarget == 0 && roomMix < 1e-6f) roomMix = 0;
+        // Read all four damped taps before updating the delay network.
+        float taps[4], sum = 0;
+        for (unsigned n = 0; n < 4; ++n) {
+            auto& d = delays[n];
+            d.filtered += damping * (d.buffer[d.pos] - d.filtered);
+            if (std::abs(d.filtered) < 1e-16f) d.filtered = 0;
+            taps[n] = d.filtered;
+            sum += taps[n];
+        }
+        for (unsigned n = 0; n < 4; ++n) {
+            auto& d = delays[n];
+            // Householder scattering: each output receives half the sum minus its own tap.
+            const float input = n % 2 ? r : l;
+            d.buffer[d.pos] = 0.4f * input + d.feedback * (0.5f * sum - taps[n]);
+            if (++d.pos == d.length) d.pos = 0;
+        }
+        l += roomMix * (taps[0] + taps[2]);
+        r += roomMix * (taps[1] + taps[3]);
         left[i] = l;
         right[i] = r;
     }
