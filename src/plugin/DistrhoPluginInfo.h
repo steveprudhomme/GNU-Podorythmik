@@ -1,0 +1,12 @@
+#pragma once
+#define DISTRHO_PLUGIN_BRAND "Steve Prud'Homme"
+#define DISTRHO_PLUGIN_NAME "GNU Podorythmik"
+#define DISTRHO_PLUGIN_URI "https://github.com/steveprudhomme/GNU-Podorythmik"
+#define DISTRHO_PLUGIN_BRAND_ID StPH
+#define DISTRHO_PLUGIN_UNIQUE_ID Pdrk
+#define DISTRHO_PLUGIN_HAS_UI 0
+#define DISTRHO_PLUGIN_IS_SYNTH 1
+#define DISTRHO_PLUGIN_IS_RT_SAFE 1
+#define DISTRHO_PLUGIN_NUM_INPUTS 0
+#define DISTRHO_PLUGIN_NUM_OUTPUTS 2
+#define DISTRHO_PLUGIN_WANT_MIDI_INPUT 1

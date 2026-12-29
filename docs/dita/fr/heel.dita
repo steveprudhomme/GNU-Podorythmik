@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="heel" xml:lang="fr"><title>Jouer son premier coup de talon dans Ardour</title><shortdesc>Utilisez le greffon installé sur une piste MIDI.</shortdesc>
+<taskbody><steps>
+  <step><cmd>Créez une piste MIDI.</cmd></step>
+  <step><cmd>Choisissez GNU Podorythmik comme instrument.</cmd></step>
+  <step><cmd>Insérez la note MIDI 36 avec une vélocité de 100.</cmd></step>
+  <step><cmd>Lancez la lecture.</cmd></step>
+</steps><result>Un coup bref retentit légèrement à gauche. Essayez la note 37 pour entendre le pied droit.</result></taskbody></task>

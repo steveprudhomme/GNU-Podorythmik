@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA Task//EN" "task.dtd">
+<task id="heel" xml:lang="en"><title>Play your first heel stroke in Ardour</title><shortdesc>Use the installed plug-in on a MIDI track.</shortdesc>
+<taskbody><steps>
+  <step><cmd>Create a MIDI track.</cmd></step>
+  <step><cmd>Select GNU Podorythmik as the instrument.</cmd></step>
+  <step><cmd>Insert MIDI note 36 at velocity 100.</cmd></step>
+  <step><cmd>Start playback.</cmd></step>
+</steps><result>Listen for a short sound to the left. Try note 37 to hear the right foot.</result></taskbody></task>
