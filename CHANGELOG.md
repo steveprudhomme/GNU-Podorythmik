@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.3.0 — 2026-12-29
+
+- Neuf prises acoustiques de Philippe Jetté jouables sur les notes MIDI 48 à 56 en LV2, VST3 et sur GitHub Pages. Les sons témoins restent accessibles aux notes 36 à 43.
+
 ## 0.2.0 — 2026-12-29
 
 - Démo Web bilingue sur GitHub Pages avec moteur C++ en WebAssembly, AudioWorklet, commandes tactiles, clavier et entrée MIDI.

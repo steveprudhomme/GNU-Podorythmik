@@ -1,8 +1,8 @@
 # GNU Podorythmik
 
-Play eight Québec foot-percussion strokes on a MIDI track. Version 0.1.0 provides LV2 and VST3 instruments with synthetic test sounds. Recorded wooden-board kits are planned.
+Play nine acoustic foot strikes by Philippe Jetté in your browser or DAW. Use keys **1–9** on the web or MIDI notes **48–56**. [Take reference](samples/jette/README.md)
 
-[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/?lang=en) · [Windows 0.1.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.1.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
+[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/?lang=en) · [Windows 0.3.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.3.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
 
 ## Play a heel stroke in Ardour
 

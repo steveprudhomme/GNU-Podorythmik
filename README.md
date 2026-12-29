@@ -1,8 +1,8 @@
 # GNU Podorythmik
 
-Jouez huit gestes de podorythmie québécoise sur une piste MIDI. La version 0.1.0 fournit un instrument LV2 et VST3 avec des sons témoins synthétiques. Les enregistrements de pieds sur bois sont prévus au prochain jalon.
+Jouez les neuf frappes acoustiques de Philippe Jetté dans votre navigateur ou dans Ardour. Utilisez les touches **1 à 9** sur le Web ou les notes MIDI **48 à 56**. [Consulter les prises](samples/jette/README.md)
 
-[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/) · [Windows 0.1.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.1.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
+[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/) · [Windows 0.3.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.3.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
 
 ## Jouer un premier coup dans Ardour
 

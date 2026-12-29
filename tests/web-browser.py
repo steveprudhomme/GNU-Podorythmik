@@ -12,7 +12,7 @@ with webdriver.Chrome(options=options) as browser:
     browser.get(sys.argv[1])
     wait = WebDriverWait(browser, 15, poll_frequency=0.04)
     pads = wait.until(lambda driver: driver.find_elements(By.CSS_SELECTOR, ".pad"))
-    assert len(pads) == 8
+    assert len(pads) == 9
     browser.execute_script("""
         const connect = AudioWorkletNode.prototype.connect;
         AudioWorkletNode.prototype.connect = function(dest) {
@@ -31,9 +31,9 @@ with webdriver.Chrome(options=options) as browser:
     pads[0].click()
     wait.until(lambda d: d.execute_script("return window.peak > .001"))
     print("Pad peak", browser.execute_script("return window.peak"))
-    browser.execute_async_script("setTimeout(arguments[0], 350)")
+    browser.execute_async_script("setTimeout(arguments[0], 800)")
     browser.execute_script("window.peak = 0")
-    browser.find_element(By.TAG_NAME, "body").send_keys("8")
+    browser.find_element(By.TAG_NAME, "body").send_keys("9")
     wait.until(lambda d: d.execute_script("return window.peak > .001"))
     print("Keyboard peak", browser.execute_script("return window.peak"))
     browser.find_element(By.ID, "language").click()

@@ -13,6 +13,10 @@ Le numéro MIDI fait foi. Ici, 60 = do central (C4). Chaque frappe joue jusqu’
 | 42 | F♯2 | Gauche / Left | Frotté / Brush |
 | 43 | G2 | Droit / Right | Frotté / Brush |
 
+## Banque Philippe Jetté / Recorded bank
+
+Les notes 48 à 56 déclenchent les [neuf prises acoustiques](../samples/jette/README.md) dans l’ordre A1 à D3. Les touches 1 à 9 jouent ces prises sur la planche Web. / Use keys 1–9 on the web or play MIDI notes 48–56.
+
 ## Informations supplémentaires
 
 Les sons témoins servent à vérifier les notes, les accents et le placement stéréo. Les noms indiquent les gestes que la future banque acoustique devra représenter.

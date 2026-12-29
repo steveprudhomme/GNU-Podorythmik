@@ -1,5 +1,6 @@
 #include "Engine.hpp"
 #include <cmath>
+#include "Jette.hpp"
 
 namespace podo {
 Engine::Engine(double rate) {
@@ -29,7 +30,15 @@ void Engine::reset() noexcept {
     nextVoice = 0;
 }
 void Engine::strike(unsigned note, unsigned velocity) noexcept {
-    if (note < 36 || note > 43 || velocity == 0 || velocity > 127) return;
+    if (velocity == 0 || velocity > 127) return;
+    if (note >= 48 && note <= 56) {
+        const auto& take = recordings::bank[note - 48];
+        voices[nextVoice] = {nullptr, 0, velocity / (127.0f * 32768.0f), 0,
+                             take.pcm, take.frames, step * (44100.0 / 24000.0)};
+        nextVoice = (nextVoice + 1) % voices.size();
+        return;
+    }
+    if (note < 36 || note > 43) return;
     unsigned key = note - 36;
     unsigned layer = velocity >= 80;
     auto& take = rotation[key][layer];
@@ -42,6 +51,21 @@ void Engine::render(float* left, float* right, unsigned frames) noexcept {
     for (unsigned i = 0; i < frames; ++i) {
         float l = 0, r = 0;
         for (auto& voice : voices) {
+            if (voice.stereo) {
+                const unsigned index = static_cast<unsigned>(voice.position);
+                const unsigned next = index + 1 < voice.frames ? index + 1 : index;
+                const float fraction = static_cast<float>(voice.position - index);
+                auto read = [&](unsigned channel) {
+                    const float a = voice.stereo[2 * index + channel];
+                    const float b = voice.stereo[2 * next + channel];
+                    return voice.gain * (a + fraction * (b - a));
+                };
+                l += read(0);
+                r += read(1);
+                voice.position += voice.increment;
+                if (voice.position >= voice.frames) voice.stereo = nullptr;
+                continue;
+            }
             if (!voice.sample) continue;
             auto index = static_cast<unsigned>(voice.position);
             auto& sample = *voice.sample;

@@ -3,7 +3,15 @@ file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" POD_VERSION LIMIT_COUNT 1)
 project(Podorythmik VERSION ${POD_VERSION} LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-add_library(podo_engine src/engine/Engine.cpp)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+file(GLOB JETTE_WAV CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/samples/jette/*.wav")
+set(JETTE_HEADER "${CMAKE_CURRENT_BINARY_DIR}/generated/Jette.hpp")
+add_custom_command(OUTPUT "${JETTE_HEADER}"
+    COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tools/python/embed_jette.py" "${JETTE_HEADER}"
+    DEPENDS tools/python/embed_jette.py ${JETTE_WAV}
+    VERBATIM)
+add_library(podo_engine src/engine/Engine.cpp "${JETTE_HEADER}")
+target_include_directories(podo_engine PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_include_directories(podo_engine PUBLIC src/engine)
 set_target_properties(podo_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
 include(CTest)

@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstddef>
+#include <cstdint>
 
 namespace podo {
 class Engine {
@@ -20,6 +21,9 @@ private:
         const Sample* sample{};
         double position{};
         float gain{}, pan{};
+        const std::int16_t* stereo{};
+        unsigned frames{};
+        double increment{};
     };
     std::array<Voice, 16> voices{};
     std::array<std::array<unsigned, 2>, 8> rotation{};
