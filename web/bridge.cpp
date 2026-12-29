@@ -9,6 +9,7 @@ float left[128], right[128];
 
 extern "C" {
 void setup(double rate, unsigned seed) { engine = new (storage) podo::Engine(rate, seed); }
+void modal(int enabled) { engine->setModal(enabled != 0); }
 void expression(float human, float room) { engine->setExpression(human, room); }
 void strike(unsigned note, unsigned velocity) { engine->strike(note, velocity); }
 void render(unsigned frames) { engine->render(left, right, frames); }

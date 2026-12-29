@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.9.0 - 2026-12-29
+
+- Comparer en direct les prises et le modèle physique des trois gestes sur la planche Web.
+
 ## 0.8.0 — 2026-12-29
 
 - Adoucir les fins des 19 prises, humaniser la dynamique et doser une ambiance stéréo. La boucle Web offre aussi une variation de placement sans dérive du tempo.

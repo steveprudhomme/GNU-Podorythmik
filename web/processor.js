@@ -10,7 +10,8 @@ class BoardProcessor extends AudioWorkletProcessor {
     this.timingVariation = 0;
     this.loop = null;
     this.port.onmessage = ({data}) => {
-      if ("expression" in data) {
+      if ("source" in data) this.engine.modal(data.source === "modal" ? 1 : 0);
+      else if ("expression" in data) {
         this.human = data.expression.human;
         this.engine.expression(this.human, data.expression.room);
       } else if ("loop" in data) {

@@ -24,6 +24,17 @@ Engine::Engine(double rate, unsigned seed) : expressionRng(seed ^ 7919u), rng(se
 void Engine::prepare(double rate) {
     rate = rate > 0 ? rate : 48000;
     step = 24000.0 / rate;
+    // Damped rotations model one board. Frequencies approximate peaks in the Jetté takes.
+    constexpr double hz[] = {92, 124, 198, 505, 626, 716, 880};
+    constexpr double decaySeconds[] = {.046, .052, .035, .024, .019, .016, .012};
+    for (unsigned i = 0; i < board.size(); ++i) {
+        const double radius = std::exp(-1 / (rate * decaySeconds[i]));
+        const double angle = 6.28318530718 * hz[i] / rate;
+        board[i].cosine = radius * std::cos(angle);
+        board[i].sine = radius * std::sin(angle);
+    }
+    tailLength = static_cast<unsigned>(std::ceil(rate * .8));
+    contactDecay = static_cast<float>(std::exp(-1 / (rate * .0018)));
     constexpr double seconds[] = {0.0113, 0.0179, 0.0237, 0.0311};
     for (unsigned i = 0; i < delays.size(); ++i) {
         auto& d = delays[i];
@@ -45,6 +56,9 @@ void Engine::reset() noexcept {
         d.filtered = 0;
         d.pos = 0;
     }
+    for (auto& mode : board) mode.x = mode.y = 0;
+    contact = 0;
+    boardFrames = 0;
     voices = {};
     rotation = {};
     bags = {};
@@ -75,6 +89,22 @@ void Engine::strike(unsigned note, unsigned velocity) noexcept {
             int(std::lround(4 * humanAmount * variation)), 1, 127));
     }
     const bool gesture = note >= 60 && note <= 62;
+    if (gesture && modalEnabled) {
+        // Contact position changes how much energy enters each board mode.
+        constexpr float coupling[3][7] = {
+            {.10f, .08f, .07f, .025f, .025f, .09f, .08f},
+            {.06f, .11f, .02f, .055f, .115f, .025f, .14f},
+            {.03f, .065f, .02f, .09f, .105f, .085f, .015f}
+        };
+        constexpr float hardness[] = {.09f, .12f, .05f};
+        const unsigned foot = note - 60;
+        const float gain = velocity / 127.f;
+        for (unsigned i = 0; i < board.size(); ++i)
+            board[i].y -= gain * coupling[foot][i];
+        contact += hardness[foot] * gain * gain;
+        boardFrames = tailLength;
+        return;
+    }
     if (gesture || (note >= 48 && note <= 56)) {
         const auto& take = recordings::bank[gesture ? draw(note - 60) : note - 48];
         voices[nextVoice] = {nullptr, 0, velocity / (127.0f * 32768.0f), 0,
@@ -119,6 +149,21 @@ void Engine::render(float* left, float* right, unsigned frames) noexcept {
             r += value * voice.gain * voice.pan;
             voice.position += step;
             if (voice.position >= length - 1) voice.sample = nullptr;
+        }
+        if (boardFrames) {
+            --boardFrames;
+            noiseState = 1664525u * noiseState + 1013904223u;
+            float wood = contact * (float(noiseState >> 8) / 8388608.f - 1.f);
+            contact = contact < 1e-12f ? 0.f : contact * contactDecay;
+            for (auto& mode : board) {
+                const double next = mode.cosine * mode.x - mode.sine * mode.y;
+                mode.y = mode.sine * mode.x + mode.cosine * mode.y;
+                mode.x = next;
+                wood += static_cast<float>(next);
+                if (!boardFrames) mode.x = mode.y = 0;
+            }
+            l += wood;
+            r += wood;
         }
         roomMix += smoothing * (roomTarget - roomMix);
         if (roomTarget == 0 && roomMix < 1e-6f) roomMix = 0;

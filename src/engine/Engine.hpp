@@ -8,6 +8,7 @@ namespace podo {
 class Engine {
 public:
     explicit Engine(double rate, unsigned seed = 1);
+    void setModal(bool enabled) noexcept { modalEnabled = enabled; }
     void setExpression(float human, float room) noexcept;
     void reset() noexcept;
     void prepare(double rate);
@@ -46,6 +47,12 @@ private:
     std::minstd_rand expressionRng;
     std::minstd_rand rng;
     unsigned draw(unsigned gesture) noexcept;
+    struct Mode { double cosine{}, sine{}, x{}, y{}; };
+    std::array<Mode, 7> board{};
+    bool modalEnabled{};
+    float contact{}, contactDecay{};
+    unsigned boardFrames{}, tailLength{};
+    std::uint32_t noiseState{17};
     unsigned nextVoice{};
     double step{};
 };

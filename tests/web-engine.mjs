@@ -69,3 +69,18 @@ for (let hit = 0; hit < 80; hit++) {
   });
 }
 console.log("240 gesture triggers matched their pools without premature repeats.");
+const attacks = [];
+for (const note of [60, 61, 62]) {
+  engine.setup(48000, 42);
+  engine.modal(1);
+  engine.strike(note, 100);
+  engine.render(128);
+  attacks.push(Array.from(left));
+  assert(left.every(Number.isFinite) && left.some(x => Math.abs(x) > .02));
+  engine.modal(0);
+  engine.render(128);
+  assert(left.some(x => Math.abs(x) > .005), "switch truncated the ringing board");
+  for (let i = 0; i < 310; ++i) engine.render(128);
+  assert(left.every(x => x === 0));
+}
+assert.equal(new Set(attacks.map(a => a.join(","))).size, 3);

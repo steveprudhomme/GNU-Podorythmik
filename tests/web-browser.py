@@ -60,6 +60,14 @@ with webdriver.Chrome(options=options) as browser:
     assert tempo.get_property("value") == "133"
     assert transport.get_attribute("aria-pressed") == "true"
     assert field.get_property("value") == "133"
+    source = browser.find_element(By.ID, "source")
+    assert source.get_property("value") == "takes"
+    for mode in ("modal", "takes"):
+        source.find_element(By.CSS_SELECTOR, f"option[value='{mode}']").click()
+        assert source.get_property("value") == mode
+        assert transport.get_attribute("aria-pressed") == "true"
+        for pad in pads:
+            wait.until(lambda d: "hit" in pad.get_attribute("class").split())
     human = browser.find_element(By.ID, "humanize")
     intensity = browser.find_element(By.ID, "intensity")
     assert not intensity.is_enabled()

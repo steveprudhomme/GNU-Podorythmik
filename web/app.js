@@ -1,7 +1,7 @@
 const byId = id => document.getElementById(id);
 const labels = {
-  fr: ["Jouez trois gestes avec 17 prises de Philippe Jetté. Chaque geste alterne ses prises dans un ordre aléatoire.", "Planche de pratique", "Touchez une case ou utilisez les touches de 1 à 3.", "Gauche", "Droit", "Talon", "Pointe", "À plat", "Frotté", "Brancher un clavier MIDI", "Aucune entrée MIDI détectée.", "Entrées MIDI", "MIDI indisponible", "Audio indisponible"],
-  en: ["Play three strokes with 17 recordings by Philippe Jetté. Each stroke shuffles its own takes.", "Practice board", "Tap a pad or use keys 1 to 3.", "Left", "Right", "Heel", "Toe", "Flat", "Brush", "Connect a MIDI keyboard", "No MIDI inputs detected.", "MIDI inputs", "MIDI unavailable", "Audio unavailable"]
+  fr: ["Comparez les prises de Philippe Jetté et une planche de bois virtuelle sur les mêmes trois gestes.", "Planche de pratique", "Touchez une case ou utilisez les touches de 1 à 3.", "Gauche", "Droit", "Talon", "Pointe", "À plat", "Frotté", "Brancher un clavier MIDI", "Aucune entrée MIDI détectée.", "Entrées MIDI", "MIDI indisponible", "Audio indisponible"],
+  en: ["Compare Philippe Jetté’s recordings with a virtual wooden board using the same three strokes.", "Practice board", "Tap a pad or use keys 1 to 3.", "Left", "Right", "Heel", "Toe", "Flat", "Brush", "Connect a MIDI keyboard", "No MIDI inputs detected.", "MIDI inputs", "MIDI unavailable", "Audio unavailable"]
 };
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
 let context, startup, midi;
@@ -37,6 +37,10 @@ tempoField.onkeydown = event => {
 byId("tempo-default").onclick = () => {
   tempo.value = tempo.defaultValue;
   updateTempo();
+};
+const source = byId("source");
+source.onchange = () => {
+  if (startup) startup.then(node => node.port.postMessage({source: source.value})).catch(() => {});
 };
 function expressionSettings() {
   return {
@@ -80,6 +84,9 @@ function translate() {
     : "Right front → left → right back → 0 (rest). Four eighth notes per cycle.";
   byId("download").textContent = lang === "fr" ? "Télécharger le MIDI" : "Download MIDI";
   byId("intro").textContent = t[0];
+  byId("source-label").textContent = lang === "fr" ? "Source sonore" : "Sound source";
+  source.options[0].textContent = lang === "fr" ? "Prises de Philippe Jetté" : "Philippe Jetté recordings";
+  source.options[1].textContent = lang === "fr" ? "Modèle physique (synthèse modale)" : "Physical model (modal synthesis)";
   byId("board-title").textContent = t[1];
   byId("hint").textContent = t[2];
   byId("language").textContent = lang === "fr" ? "English" : "Français";
@@ -105,6 +112,7 @@ async function loadEngine() {
   });
   node.port.onmessage = ({data}) => { if (looping) flash(data.note); };
   node.port.postMessage({expression: expressionSettings()});
+  node.port.postMessage({source: source.value});
   node.connect(context.destination);
   return node;
 }
