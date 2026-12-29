@@ -14,6 +14,6 @@ footer { justify-content:flex-start; flex-wrap:wrap }
 
 .tempo-control { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin:1rem 0 1.25rem }
 #tempo { width:min(15rem,100%); accent-color:#275646; cursor:pointer }
-#tempo-value { min-width:4.5em; font-variant-numeric:tabular-nums }
+#tempo-value { width:5em; padding:.45rem; font:inherit; font-variant-numeric:tabular-nums; border:1px solid #736954; border-radius:6px; background:#fffaf0 }
 #tempo:focus-visible { outline:3px solid #145780; outline-offset:3px }
 #tempo-default:disabled { opacity:.65; cursor:default }

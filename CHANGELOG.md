@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.7.0 — 2026-12-29
+
+- Saisir directement le tempo en BPM avant ou pendant la lecture.
+
 ## 0.6.0 — 2026-12-29
 
 - Régler le tempo sur la planche Web de 40 à 180 BPM avant ou pendant la lecture. Le tempo initial est de 133 BPM.

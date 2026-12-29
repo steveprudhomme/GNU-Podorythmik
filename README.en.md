@@ -4,7 +4,7 @@ Play three gestures with 17 shuffled recordings by Philippe Jetté. Use keys **1
 
 [Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/jouer/?lang=en) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
 
-Click **Play tic-et-tac** below the three pads to loop right front, left, right back and a rest. Set the tempo from 40 to 180 BPM during practice. Select **Reset to 133 BPM** to restore the default. Use **Download MIDI** to save the exercise.
+Click **Play tic-et-tac** below the three pads to loop right front, left, right back and a rest. Type a tempo or move the slider from 40 to 180 BPM during practice. Select **Reset to 133 BPM** to restore the default. Use **Download MIDI** to save the exercise.
 
 ## Play a heel stroke in Ardour
 

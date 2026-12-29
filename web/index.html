@@ -5,8 +5,9 @@
 <h1>GNU Podorythmik</h1><p id="intro"></p>
 <section aria-labelledby="board-title"><h2 id="board-title"></h2><p id="hint"></p><div id="board"></div></section>
 <section aria-labelledby="pattern-title"><h2 id="pattern-title">Tic-et-tac</h2><p id="pattern-info"></p><div class="tempo-control">
-<label for="tempo">Tempo</label> <output id="tempo-value" for="tempo">133 BPM</output>
-<input id="tempo" type="range" min="40" max="180" step="1" value="133" aria-valuetext="133 BPM">
+<label for="tempo-value">Tempo (BPM)</label>
+<input id="tempo-value" type="number" inputmode="numeric" min="40" max="180" step="1" value="133">
+<input id="tempo" aria-label="Tempo (BPM)" type="range" min="40" max="180" step="1" value="133" aria-valuetext="133 BPM">
 <button id="tempo-default" type="button" disabled>Revenir à 133 BPM</button>
 </div><button id="transport" aria-pressed="false">Jouer le tic-et-tac</button> <a id="download" href="./tic-et-tac.mid" download>MIDI ↓</a></section>
 <footer><button id="midi">MIDI</button><output id="status" aria-live="polite"></output></footer>

@@ -13,14 +13,27 @@ const pads = [];
 let looping = false;
 let pattern;
 const tempo = byId("tempo");
+const tempoField = byId("tempo-value");
 function updateTempo() {
   const bpm = tempo.valueAsNumber;
-  byId("tempo-value").value = bpm + " BPM";
+  if (tempoField.valueAsNumber !== bpm) tempoField.value = tempo.value;
   tempo.setAttribute("aria-valuetext", bpm + " BPM");
   byId("tempo-default").disabled = tempo.value === tempo.defaultValue;
   if (looping) startup.then(node => node.port.postMessage({bpm}));
 }
 tempo.oninput = updateTempo;
+tempoField.oninput = () => {
+  if (tempoField.value && tempoField.validity.valid) {
+    tempo.value = tempoField.value;
+    updateTempo();
+  }
+};
+tempoField.onblur = () => { tempoField.value = tempo.value; };
+tempoField.onkeydown = event => {
+  if (event.key === "Enter") {
+    if (tempoField.value && tempoField.reportValidity()) tempoField.blur();
+  }
+};
 byId("tempo-default").onclick = () => {
   tempo.value = tempo.defaultValue;
   updateTempo();
@@ -145,6 +158,7 @@ for (let i = 0; i < gesture.fr.length; i++) {
   byId("board").append(pad);
 }
 document.addEventListener("keydown", e => {
+  if (e.target === tempoField) return;
   if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-3]$/.test(e.key)) play(59 + Number(e.key));
 });
 function connectInputs() {

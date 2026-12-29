@@ -44,15 +44,21 @@ with webdriver.Chrome(options=options) as browser:
     tempo = browser.find_element(By.ID, "tempo")
     assert tempo.get_property("value") == "133"
     tempo.send_keys(Keys.HOME)
-    assert browser.find_element(By.ID, "tempo-value").text == "40 BPM"
+    field = browser.find_element(By.ID, "tempo-value")
+    assert field.get_property("value") == "40"
     transport.click()
     wait.until(lambda d: transport.get_attribute("aria-pressed") == "true")
     tempo.send_keys(Keys.ARROW_RIGHT)
-    assert tempo.get_property("value") == "41"
+    assert field.get_property("value") == "41"
+    field.send_keys(Keys.CONTROL, "a")
+    field.send_keys("123", Keys.ENTER)
+    assert tempo.get_property("value") == "123"
+    assert transport.get_attribute("aria-pressed") == "true"
     for pad in pads:
         wait.until(lambda d: "hit" in pad.get_attribute("class").split())
     browser.find_element(By.ID, "tempo-default").click()
     assert tempo.get_property("value") == "133"
     assert transport.get_attribute("aria-pressed") == "true"
+    assert field.get_property("value") == "133"
     transport.click()
     wait.until(lambda d: transport.get_attribute("aria-pressed") == "false")
