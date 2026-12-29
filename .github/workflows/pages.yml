@@ -24,6 +24,12 @@ jobs:
         run: bash tools/build-web.sh
       - name: Test WASM audio
         run: node tests/web-engine.mjs
+      - name: Exercise pads and measure stereo output in Chrome
+        run: |
+          python -m venv build/venv
+          build/venv/bin/pip install playwright==1.55.0
+          python -m http.server 8174 --directory build/site &
+          build/venv/bin/python tests/web-browser.py http://localhost:8174/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site
