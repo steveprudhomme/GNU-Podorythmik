@@ -12,7 +12,7 @@ em++ -Ibuild/generated -std=c++17 -O2 -fno-exceptions -Isrc/engine src/engine/En
 
 # Pages caches assets for ten minutes. Bind every request to the same revision.
 revision=$(git rev-parse HEAD)
-sed -i "s|./app.js|./app.js?v=$revision|; s|./style.css|./style.css?v=$revision|" build/site/index.html
+sed -i "s|./app.js|./app.js?v=$revision|; s|./style.css|./style.css?v=$revision|; s|./tic-et-tac.mid|./tic-et-tac.mid?v=$revision|" build/site/index.html
 sed -i "s|./processor.js|./processor.js?v=$revision|; s|./engine.wasm|./engine.wasm?v=$revision|" build/site/app.js
 
 # This entry point also works for visitors with the previous homepage cached.

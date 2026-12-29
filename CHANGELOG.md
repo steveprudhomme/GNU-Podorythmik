@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.5.1 — 2026-12-29
+
+- Régler le tic-et-tac à 133 BPM à la noire dans la démo Web et le fichier MIDI.
+
 ## 0.5.0 — 2026-12-29
 
 - Jouer et arrêter le tic-et-tac sur la planche Web, ou télécharger le même motif MIDI.

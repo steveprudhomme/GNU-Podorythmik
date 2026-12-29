@@ -24,8 +24,8 @@ function translate() {
   document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
   transportLabel();
   byId("pattern-info").textContent = lang === "fr"
-    ? "Avant droit → gauche → arrière droit → 0 (silence). Quatre croches à 96 BPM."
-    : "Right front → left → right back → 0 (rest). Four eighth notes at 96 BPM.";
+    ? "Avant droit → gauche → arrière droit → 0 (silence). Quatre croches à 133 BPM."
+    : "Right front → left → right back → 0 (rest). Four eighth notes at 133 BPM.";
   byId("download").textContent = lang === "fr" ? "Télécharger le MIDI" : "Download MIDI";
   byId("intro").textContent = t[0];
   byId("board-title").textContent = t[1];
