@@ -8,4 +8,28 @@
 | 0.2.0 · Démo Web | Moteur partagé et interface bilingue sur GitHub Pages | Jouer par Web MIDI, clavier et toucher depuis le chemin public |
 | Manuels | Publier les cartes DITA en HTML et PDF | Tester les liens et faire suivre le tutoriel par une personne débutante |
 
-Les versions suivantes seront attribuées au moment de la validation. Les futurs dossiers web/, presets/ et samples/ accueilleront leurs ressources au jalon correspondant.
+## Prochains travaux sur le son
+
+Ces trois améliorations sont prévues pour la planche Web et les greffons LV2 et VST3. Les valeurs proposées servent de points de départ aux essais d’écoute.
+
+### 1. Adoucir la fin de chaque prise
+
+Écouter les 19 WAV individuellement, puis enchaîner les trois gestes. Les prises découpées comportent déjà de courts fondus. Repérer celles dont la résonance semble encore coupée. Pour chacune, chercher d’abord une fin naturelle dans l’enregistrement source, avant la parole ou la frappe suivante. Appliquer ensuite un fondu de sortie adapté à la queue du son (essayer 5 à 25 ms). Garder l’impact initial net. Si le défaut apparaît seulement en jeu polyphonique, vérifier aussi la coupure d’une voix lorsqu’elle est remplacée.
+
+**Validation.** Comparer l’original et la prise corrigée au même niveau, au casque, puis dans le tic-et-tac à tempo lent et à 133 BPM. Vérifier les deux canaux, la netteté de l’attaque et la disparition du clic ou de la coupure audible.
+
+### 2. Ajouter un bouton « Humaniser » (*Humanize*)
+
+Étudier les variations de frappe par articulation de *Superior Drummer* comme référence d’usage. Le moteur de Podorythmik possède déjà trois groupes indépendants de 8, 4 et 5 prises. Proposer un bouton et une intensité pour enrichir cette rotation. [Discussion sur les variations dans Superior Drummer 3, forum Toontrack](https://www.toontrack.com/forums/topic/sd3-interface-change-colors/)
+
+**Algorithme à essayer.** Conserver le geste MIDI demandé et tirer la prise dans son groupe sans remise. Faire varier légèrement la vélocité autour de la valeur reçue. Essayer une distribution triangulaire centrée sur zéro pour privilégier les petites différences (jusqu’à ±4 unités MIDI à l’intensité maximale du premier prototype). Garder les valeurs entre 1 et 127 et traiter une vélocité nulle comme aujourd’hui. Pour la boucle programmée, essayer séparément un léger décalage temporel (jusqu’à ±6 ms), calculé par rapport à la grille absolue. Préserver les accents, l’ordre des trois frappes, le quatrième pas silencieux et la durée du cycle. En jeu direct, conserver la réponse immédiate du clavier.
+
+**Validation.** À intensité zéro, retrouver la dynamique et le placement actuels avec la rotation existante. À intensité élevée, comparer à l’oreille plusieurs boucles au même tempo. Avec une graine de test fixe, vérifier les bornes de vélocité et de temps ainsi que l’absence de dérive après 100 cycles.
+
+### 3. Simuler l’ambiance d’une petite pièce
+
+Prototyper une réverbération stéréo courte, commune aux trois gestes. Envoyer une partie du son vers des réflexions précoces, puis une décroissance légèrement amortie. Essayer des durées de 0,2 à 0,6 s. Sur la planche, proposer un réglage « Ambiance de pièce » qui dose le signal réverbéré. À zéro, restituer le signal direct. Laisser la queue s’éteindre naturellement entre les frappes et après l’arrêt de la boucle.
+
+**Validation.** Comparer le son direct et l’ambiance au même niveau perçu, au casque et sur enceintes. À 133 BPM, distinguer chaque attaque et percevoir la pause du tic-et-tac. Vérifier la continuité lors du réglage et le coût du traitement à 44,1 et 48 kHz dans le navigateur et dans Ardour.
+
+Les versions de ces jalons seront attribuées après validation.
