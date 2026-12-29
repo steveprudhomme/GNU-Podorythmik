@@ -4,7 +4,12 @@ from pathlib import Path
 import sys
 import wave
 
-TAKES = "A1 A2 B1 B2 C1 C2 D1 D2 D3".split()
+TAKES = "A1 A2 B1 B2 C1 C2 D1 D2 D3 B3 D4 D5 D6 D7 D8 D9 D10 D11 D12".split()
+GROUPS = [
+    ["B1", "B2", "B3", "C2", "D6", "D3", "D9", "D12"],  # right front
+    ["D5", "D2", "D8", "D11"],  # left
+    ["C1", "D4", "D1", "D7", "D10"],  # right back
+]
 source = Path(__file__).resolve().parents[2] / "samples" / "jette"
 target = Path(sys.argv[1])
 target.parent.mkdir(parents=True, exist_ok=True)
@@ -24,4 +29,9 @@ with target.open("w", encoding="ascii") as out:
     out.write("static constexpr Take bank[] = {\n")
     for take in TAKES:
         out.write(f"    {{{take}, sizeof({take}) / sizeof({take}[0]) / 2}},\n")
+    out.write("};\nstruct Pool { unsigned count; unsigned takes[8]; };\n")
+    out.write("static constexpr Pool pools[] = {\n")
+    for group in GROUPS:
+        indices = ", ".join(str(TAKES.index(take)) for take in group)
+        out.write(f"    {{{len(group)}, {{{indices}}}}},\n")
     out.write("};\n}\n")

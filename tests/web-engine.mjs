@@ -35,3 +35,37 @@ for (const [index, id] of ["A1","A2","B1","B2","C1","C2","D1","D2","D3"].entries
   }
 }
 console.log("All nine stereo recordings match the approved WAVs.");
+
+// Identify every draw by its recorded waveform, including across shuffle boundaries.
+const groups = [
+  ["B1","B2","B3","C2","D6","D3","D9","D12"],
+  ["D5","D2","D8","D11"],
+  ["C1","D4","D1","D7","D10"]
+];
+engine.setup(44100, 2026);
+const draws = groups.map(() => []);
+const references = groups.map(group => group.map(id => {
+  const wav = readFileSync("samples/jette/" + id + ".wav");
+  return wav.subarray(wav.indexOf("data") + 8);
+}));
+for (let hit = 0; hit < 80; hit++) {
+  groups.forEach((group, gesture) => {
+    engine.strike(60 + gesture, 127);
+    const pcm = [];
+    for (let block = 0; block < 6; block++) {
+      engine.render(128);
+      for (const value of left) pcm.push(Math.round(value * 32768));
+    }
+    const matches = references[gesture].map(wav => pcm.every((v, i) => v === wav.readInt16LE(i * 4)));
+    assert.equal(matches.filter(Boolean).length, 1);
+    const id = group[matches.indexOf(true)];
+    const history = draws[gesture];
+    assert.notEqual(history.at(-1), id);
+    history.push(id);
+    if (history.length % group.length === 0)
+      assert.equal(new Set(history.slice(-group.length)).size, group.length);
+    // Let this take decay completely before identifying the next take.
+    for (let block = 0; block < 220; block++) engine.render(128);
+  });
+}
+console.log("240 gesture triggers matched their pools without premature repeats.");

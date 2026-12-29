@@ -1,20 +1,14 @@
 # Frappes de Philippe Jetté / Philippe Jetté recordings
 
-Neuf extraits de la démonstration *Podorythmie — Apprenez à taper du pieds avec Philippe Jetté*, retenus par Steve Prud’Homme. Source de travail fournie en AAC. Les WAV stéréo à 44,1 kHz conservent leurs niveaux relatifs. De courts fondus adoucissent les coupes. Les minutages figurent dans [reperes.csv](reperes.csv).
+Dix-neuf extraits de la démonstration *Podorythmie — Apprenez à taper du pieds avec Philippe Jetté*, retenus par Steve Prud’Homme. Source de travail fournie en AAC. Les WAV stéréo à 44,1 kHz conservent leurs niveaux relatifs. De courts fondus adoucissent les coupes. Les minutages figurent dans [reperes.csv](reperes.csv).
 
-| Prise | MIDI | Geste / Stroke |
+| Geste / Stroke | MIDI | Prises / Takes |
 | --- | --- | --- |
-| A1 | 48 | Pied droit / Right foot |
-| A2 | 49 | Pied droit / Right foot |
-| B1 | 50 | Pied droit avant / Right foot · front |
-| B2 | 51 | Pied droit avant / Right foot · front |
-| C1 | 52 | Pied droit arrière / Right foot · back |
-| C2 | 53 | Pied droit avant / Right foot · front |
-| D1 | 54 | Pied droit arrière / Right foot · back |
-| D2 | 55 | Pied gauche / Left foot |
-| D3 | 56 | Pied droit avant / Right foot · front |
+| Pied droit arrière / Right back | 62 | C1, D4, D1, D7, D10 |
+| Pied gauche / Left | 61 | D5, D2, D8, D11 |
+| Pied droit avant / Right front | 60 | B1, B2, B3, C2, D6, D3, D9, D12 |
 
-A1 et A2 restent identifiées au pied droit. B1 et B2 sont les deux premières des trois frappes avant. C1 et C2 forment la paire arrière–avant. D1, D2 et D3 proviennent de la deuxième des quatre répétitions arrière droit → gauche → avant droit.
+Les quatre cycles D suivent l’ordre arrière droit, gauche, avant droit. Le deuxième cycle conserve les identifiants D1–D3 de la première édition. A1 et A2 (pied droit, position indéterminée) restent accessibles en MIDI individuel, hors du tirage. / A1 and A2 have no confirmed front/back attribution and remain available individually.
 
 Les enregistrements sont crédités à Philippe Jetté. Leur inclusion ne constitue pas une mise sous CC0 ou sous la licence du code.
 

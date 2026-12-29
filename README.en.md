@@ -1,8 +1,8 @@
 # GNU Podorythmik
 
-Play nine acoustic foot strikes by Philippe Jetté in your browser or DAW. Use keys **1–9** on the web or MIDI notes **48–56**. [Take reference](samples/jette/README.md)
+Play three gestures with 17 shuffled recordings by Philippe Jetté. Use keys **1–3** or MIDI notes **60–62** for right front, left and right back. [MIDI reference](docs/midi.md)
 
-[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/?lang=en) · [Windows 0.3.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.3.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
+[Play in your browser](https://steveprudhomme.github.io/GNU-Podorythmik/?lang=en) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [Français](README.md) · [GPL-3.0-only licence](LICENSE)
 
 ## Play a heel stroke in Ardour
 

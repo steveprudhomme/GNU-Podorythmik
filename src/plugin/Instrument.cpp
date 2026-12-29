@@ -1,9 +1,10 @@
 #include "DistrhoPlugin.hpp"
 #include "Engine.hpp"
 #include "Version.hpp"
+#include <chrono>
 START_NAMESPACE_DISTRHO
 class Instrument final : public Plugin {
-    podo::Engine engine{getSampleRate()};
+    podo::Engine engine{getSampleRate(), static_cast<unsigned>(std::chrono::steady_clock::now().time_since_epoch().count())};
 public:
     Instrument() : Plugin(0, 0, 0) {}
     const char* getLabel() const override { return "Podorythmik"; }

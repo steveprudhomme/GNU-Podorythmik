@@ -3,7 +3,7 @@
 #include "Jette.hpp"
 
 namespace podo {
-Engine::Engine(double rate) {
+Engine::Engine(double rate, unsigned seed) : rng(seed) {
     // Synthetic calibration taps at 24 kHz. Build once, outside the audio callback.
     for (unsigned key = 0; key < bank.size(); ++key) {
         for (unsigned layer = 0; layer < 2; ++layer) {
@@ -27,12 +27,29 @@ void Engine::prepare(double rate) {
 void Engine::reset() noexcept {
     voices = {};
     rotation = {};
+    bags = {};
     nextVoice = 0;
+}
+unsigned Engine::draw(unsigned gesture) noexcept {
+    auto& bag = bags[gesture];
+    const auto& pool = recordings::pools[gesture];
+    if (bag.remaining == 0) {
+        for (unsigned i = 0; i < pool.count; ++i) bag.order[i] = i;
+        for (unsigned n = pool.count; n > 1; --n)
+            std::swap(bag.order[n - 1], bag.order[rng() % n]);
+        // Consume from the end. Avoid repeating the last strike across refills.
+        if (bag.order[pool.count - 1] == bag.last)
+            std::swap(bag.order[pool.count - 1], bag.order[rng() % (pool.count - 1)]);
+        bag.remaining = pool.count;
+    }
+    bag.last = bag.order[--bag.remaining];
+    return pool.takes[bag.last];
 }
 void Engine::strike(unsigned note, unsigned velocity) noexcept {
     if (velocity == 0 || velocity > 127) return;
-    if (note >= 48 && note <= 56) {
-        const auto& take = recordings::bank[note - 48];
+    const bool gesture = note >= 60 && note <= 62;
+    if (gesture || (note >= 48 && note <= 56)) {
+        const auto& take = recordings::bank[gesture ? draw(note - 60) : note - 48];
         voices[nextVoice] = {nullptr, 0, velocity / (127.0f * 32768.0f), 0,
                              take.pcm, take.frames, step * (44100.0 / 24000.0)};
         nextVoice = (nextVoice + 1) % voices.size();

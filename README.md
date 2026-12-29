@@ -1,8 +1,8 @@
 # GNU Podorythmik
 
-Jouez les neuf frappes acoustiques de Philippe Jetté dans votre navigateur ou dans Ardour. Utilisez les touches **1 à 9** sur le Web ou les notes MIDI **48 à 56**. [Consulter les prises](samples/jette/README.md)
+Jouez trois gestes avec 17 frappes de Philippe Jetté. Les touches **1, 2 et 3** ou les notes MIDI **60, 61 et 62** jouent le pied droit avant, le pied gauche et le pied droit arrière. [Cartographie MIDI](docs/midi.md)
 
-[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/) · [Windows 0.3.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.3.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
+[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
 
 ## Jouer un premier coup dans Ardour
 

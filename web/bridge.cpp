@@ -8,7 +8,7 @@ float left[128], right[128];
 }
 
 extern "C" {
-void setup(double rate) { engine = new (storage) podo::Engine(rate); }
+void setup(double rate, unsigned seed) { engine = new (storage) podo::Engine(rate, seed); }
 void strike(unsigned note, unsigned velocity) { engine->strike(note, velocity); }
 void render(unsigned frames) { engine->render(left, right, frames); }
 float* left_buffer() { return left; }

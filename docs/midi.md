@@ -15,7 +15,13 @@ Le numéro MIDI fait foi. Ici, 60 = do central (C4). Chaque frappe joue jusqu’
 
 ## Banque Philippe Jetté / Recorded bank
 
-Les notes 48 à 56 déclenchent les [neuf prises acoustiques](../samples/jette/README.md) dans l’ordre A1 à D3. Les touches 1 à 9 jouent ces prises sur la planche Web. / Use keys 1–9 on the web or play MIDI notes 48–56.
+| Touche / Key | MIDI | Geste / Stroke | Prises / Takes |
+| --- | --- | --- | --- |
+| 1 | 60 | Pied droit avant / Right front | 8 |
+| 2 | 61 | Pied gauche / Left | 4 |
+| 3 | 62 | Pied droit arrière / Right back | 5 |
+
+Chaque note mélange sa propre série. Chaque prise passe une fois avant le prochain mélange. Les notes 48 à 56 déclenchent toujours les neuf prises individuelles A1 à D3. / Each note shuffles its own takes. MIDI 48–56 still triggers the original nine recordings individually. [Banque / Sample bank](../samples/jette/README.md)
 
 ## Informations supplémentaires
 

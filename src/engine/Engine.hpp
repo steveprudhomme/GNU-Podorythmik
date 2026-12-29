@@ -2,11 +2,12 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <random>
 
 namespace podo {
 class Engine {
 public:
-    explicit Engine(double rate);
+    explicit Engine(double rate, unsigned seed = 1);
     void reset() noexcept;
     void prepare(double rate);
     void strike(unsigned note, unsigned velocity) noexcept;
@@ -27,6 +28,14 @@ private:
     };
     std::array<Voice, 16> voices{};
     std::array<std::array<unsigned, 2>, 8> rotation{};
+    struct Bag {
+        std::array<unsigned, 8> order{};
+        unsigned remaining{};
+        unsigned last{8};
+    };
+    std::array<Bag, 3> bags{};
+    std::minstd_rand rng;
+    unsigned draw(unsigned gesture) noexcept;
     unsigned nextVoice{};
     double step{};
 };

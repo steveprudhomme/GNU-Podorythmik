@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.4.0 — 2026-12-29
+
+- Jouer trois gestes avec 17 prises acoustiques en tirage aléatoire sans remise. Le moteur évite aussi les répétitions entre deux tirages complets.
+
 ## 0.3.1 — 2026-12-29
 
 - Identifier les gestes individuels des prises B, C et D sur la planche Web et dans la référence MIDI.
