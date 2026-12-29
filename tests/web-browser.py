@@ -19,7 +19,7 @@ with sync_playwright() as p:
     assert page.locator(".pad").count()==8
     page.evaluate("""window.events=[]; document.addEventListener('click', e=>window.events.push(e.target.outerHTML.slice(0,80)),true);
         const Context=window.AudioContext;
-        window.AudioContext=class extends Context {constructor(){super();window.testContext=this;}}""")
+        window.AudioContext=class extends Context {constructor(){super();window.testContext=this;}}; void 0;""")
     page.locator(".pad").first.click()
     page.wait_for_timeout(500)
     print("audio diagnostics",page.evaluate("({events:window.events,state:window.testContext?.state, worklet:!!window.testContext?.audioWorklet,status:document.querySelector('#status').textContent})"),flush=True)
