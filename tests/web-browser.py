@@ -17,7 +17,12 @@ with sync_playwright() as p:
     page.goto(sys.argv[1],wait_until="networkidle")
     page.locator(".pad").first.wait_for(timeout=12000)
     assert page.locator(".pad").count()==8
+    page.evaluate("""window.events=[]; document.addEventListener('click', e=>window.events.push(e.target.outerHTML.slice(0,80)),true);
+        const Context=window.AudioContext;
+        window.AudioContext=class extends Context {constructor(){super();window.testContext=this;}}""")
     page.locator(".pad").first.click()
+    page.wait_for_timeout(500)
+    print("audio diagnostics",page.evaluate("({events:window.events,state:window.testContext?.state, worklet:!!window.testContext?.audioWorklet,status:document.querySelector('#status').textContent})"),flush=True)
     page.wait_for_function("window.probe || document.querySelector('#status').textContent",timeout=12000)
     assert page.evaluate("!!window.probe"), page.locator("#status").inner_text()
     def audio_hit(action):

@@ -38,9 +38,11 @@ async function loadEngine() {
 }
 async function audio() {
   context ??= new AudioContext();
-  await context.resume();
+  const resumed = context.resume();
   startup ??= loadEngine().catch(error => { startup = undefined; throw error; });
-  return startup;
+  const node = await startup;
+  await resumed;
+  return node;
 }
 async function play(i, velocity = 100) {
   try {
