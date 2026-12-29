@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.5.0 — 2026-12-29
+
+- Jouer et arrêter le tic-et-tac sur la planche Web, ou télécharger le même motif MIDI.
+
 ## 0.4.0 — 2026-12-29
 
 - Jouer trois gestes avec 17 prises acoustiques en tirage aléatoire sans remise. Le moteur évite aussi les répétitions entre deux tirages complets.

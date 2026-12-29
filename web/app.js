@@ -10,9 +10,23 @@ const gesture = {
   en: ["Right foot · front", "Left foot", "Right foot · back"]
 };
 const pads = [];
+let looping = false;
+let pattern;
+function transportLabel() {
+  const button = byId("transport");
+  button.textContent = lang === "fr"
+    ? (looping ? "Arrêter le tic-et-tac" : "Jouer le tic-et-tac")
+    : (looping ? "Stop tic-et-tac" : "Play tic-et-tac");
+  button.setAttribute("aria-pressed", String(looping));
+}
 function translate() {
   const t = labels[lang];
   document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
+  transportLabel();
+  byId("pattern-info").textContent = lang === "fr"
+    ? "Avant droit → gauche → arrière droit → 0 (silence). Quatre croches à 96 BPM."
+    : "Right front → left → right back → 0 (rest). Four eighth notes at 96 BPM.";
+  byId("download").textContent = lang === "fr" ? "Télécharger le MIDI" : "Download MIDI";
   byId("intro").textContent = t[0];
   byId("board-title").textContent = t[1];
   byId("hint").textContent = t[2];
@@ -37,6 +51,7 @@ async function loadEngine() {
     node.port.onmessage = resolve;
     node.onprocessorerror = () => reject(Error("AudioWorklet"));
   });
+  node.port.onmessage = ({data}) => { if (looping) flash(data.note); };
   node.connect(context.destination);
   return node;
 }
@@ -48,15 +63,64 @@ async function audio() {
   await resumed;
   return node;
 }
+function flash(note) {
+  const pad = pads[note - 60];
+  if (!pad) return;
+  pad.classList.add("hit");
+  clearTimeout(pad.timer);
+  pad.timer = setTimeout(() => pad.classList.remove("hit"), 160);
+}
+// Read our bundled, single-track MIDI exercise (explicit channel statuses).
+async function readPattern() {
+  const response = await fetch(byId("download").href);
+  if (!response.ok) throw Error("MIDI " + response.status);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const header = new DataView(bytes.buffer);
+  const ppq = header.getUint16(12);
+  let pos = 22, tick = 0, tempo = 500000;
+  const notes = [];
+  function variable() {
+    let value = 0;
+    for (let i = 0; i < 4 && pos < bytes.length; i++) {
+      const b = bytes[pos++];
+      value = value * 128 + (b & 127);
+      if (b < 128) return value;
+    }
+    throw Error("MIDI delta");
+  }
+  while (pos < bytes.length) {
+    tick += variable();
+    const status = bytes[pos++];
+    if (status === 255) {
+      const type = bytes[pos++], size = variable();
+      if (type === 81) tempo = bytes[pos] * 65536 + bytes[pos+1] * 256 + bytes[pos+2];
+      if (type === 47 && notes.length && tick > 0)
+        return {notes, ticks: tick, secondsPerTick: tempo / 1000000 / ppq};
+      pos += size;
+    } else if ((status & 240) === 144 || (status & 240) === 128) {
+      const note = bytes[pos++], velocity = bytes[pos++];
+      if ((status & 240) === 144 && velocity) notes.push({tick, note, velocity});
+    } else throw Error("MIDI status");
+  }
+  throw Error("MIDI track");
+}
+byId("transport").onclick = async () => {
+  const button = byId("transport");
+  button.disabled = true;
+  try {
+    const node = await audio();
+    if (!looping) pattern ??= await readPattern();
+    looping = !looping;
+    node.port.postMessage({loop: looping ? pattern : null});
+    transportLabel();
+  } catch (error) { byId("status").textContent = labels[lang][13] + " · " + error.message; }
+  finally { button.disabled = false; }
+};
 async function play(note, velocity = 100) {
   try {
     const node = await audio();
     node.port.postMessage({note, velocity});
-    const i = note - 60;
-    if (!pads[i]) return;
-    pads[i].classList.add("hit");
-    clearTimeout(pads[i].timer);
-    pads[i].timer = setTimeout(() => pads[i].classList.remove("hit"), 160);
+    flash(note);
   } catch (error) { byId("status").textContent = labels[lang][13] + " · " + error.message; }
 }
 for (let i = 0; i < gesture.fr.length; i++) {

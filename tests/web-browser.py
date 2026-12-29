@@ -40,3 +40,10 @@ with webdriver.Chrome(options=options) as browser:
     print("Keyboard peak", browser.execute_script("return window.peak"))
     browser.find_element(By.ID, "language").click()
     assert browser.find_element(By.TAG_NAME, "html").get_attribute("lang") == "en"
+    transport = browser.find_element(By.ID, "transport")
+    transport.click()
+    wait.until(lambda d: transport.get_attribute("aria-pressed") == "true")
+    for pad in pads:
+        wait.until(lambda d: "hit" in pad.get_attribute("class").split())
+    transport.click()
+    wait.until(lambda d: transport.get_attribute("aria-pressed") == "false")
