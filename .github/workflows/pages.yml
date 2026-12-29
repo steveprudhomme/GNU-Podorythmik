@@ -19,13 +19,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Emscripten
-        run: sudo apt-get update -qq && sudo apt-get install -y emscripten
+        run: sudo apt-get update -qq && sudo apt-get install -y emscripten pulseaudio
       - name: Build static site
         run: bash tools/build-web.sh
       - name: Test WASM audio
         run: node tests/web-engine.mjs
       - name: Exercise pads and measure stereo output in Chrome
         run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=testboard
+          pactl set-default-sink testboard
           python -m venv build/venv
           build/venv/bin/pip install playwright==1.55.0
           python -m http.server 8174 --directory build/site &

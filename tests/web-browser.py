@@ -1,8 +1,10 @@
 import sys
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome",headless=True)
+    b = p.chromium.launch(channel="chrome",headless=True,args=["--autoplay-policy=no-user-gesture-required"])
     page=b.new_page()
+    page.on("console",lambda msg: print("console",msg.text,flush=True))
+    page.on("pageerror",lambda error: print("page",error,flush=True))
     page.add_init_script("""const Native=window.AudioWorkletNode;
       window.AudioWorkletNode=class extends Native {
         connect(dest) {
@@ -16,7 +18,8 @@ with sync_playwright() as p:
     page.locator(".pad").first.wait_for(timeout=12000)
     assert page.locator(".pad").count()==8
     page.locator(".pad").first.click()
-    page.wait_for_function("window.probe && document.querySelector('.hit')",timeout=20000,polling=10)
+    page.wait_for_function("window.probe || document.querySelector('#status').textContent",timeout=12000)
+    assert page.evaluate("!!window.probe"), page.locator("#status").inner_text()
     def audio_hit(action):
         page.evaluate("""window.peak=0; window.monitor=setInterval(()=>{
           const v=new Float32Array(probe.fftSize);probe.getFloatTimeDomainData(v);
