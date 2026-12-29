@@ -1,44 +1,40 @@
+"""Check the stereo worklet graph through Chrome's normal WebDriver session."""
 import sys
-from playwright.sync_api import sync_playwright
-with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome",headless=True,args=["--autoplay-policy=no-user-gesture-required"])
-    page=b.new_page()
-    page.on("console",lambda msg: print("console",msg.text,flush=True))
-    page.on("pageerror",lambda error: print("page",error,flush=True))
-    page.add_init_script("""const Native=window.AudioWorkletNode;
-      window.AudioWorkletNode=class extends Native {
-        connect(dest) {
-          const probe=this.context.createAnalyser();
-          window.probe=probe;
-          super.connect(probe);
-          return probe.connect(dest);
-        }
-      };""")
-    page.goto(sys.argv[1],wait_until="networkidle")
-    page.locator(".pad").first.wait_for(timeout=12000)
-    assert page.locator(".pad").count()==8
-    page.evaluate("""window.events=[]; document.addEventListener('click', e=>window.events.push(e.target.outerHTML.slice(0,80)),true);
-        const Context=window.AudioContext;
-        window.AudioContext=class extends Context {constructor(){super();window.testContext=this;}}; void 0;""")
-    page.locator(".pad").first.click()
-    page.wait_for_timeout(500)
-    print("audio diagnostics",page.evaluate("({events:window.events,state:window.testContext?.state, worklet:!!window.testContext?.audioWorklet,status:document.querySelector('#status').textContent})"),flush=True)
-    page.wait_for_function("window.probe || document.querySelector('#status').textContent",timeout=12000)
-    assert page.evaluate("!!window.probe"), page.locator("#status").inner_text()
-    def audio_hit(action):
-        page.evaluate("""window.peak=0; window.monitor=setInterval(()=>{
-          const v=new Float32Array(probe.fftSize);probe.getFloatTimeDomainData(v);
-          for (const x of v) window.peak=Math.max(window.peak,Math.abs(x));
-        },4)""")
-        action()
-        page.wait_for_function("window.peak > 0.001",timeout=3000)
-        peak=page.evaluate("clearInterval(window.monitor); window.peak")
-        return peak
-    page.wait_for_timeout(350)
-    print("keyboard peak",audio_hit(lambda:page.keyboard.press("8")))
-    page.wait_for_timeout(350)
-    print("pad peak",audio_hit(lambda:page.locator(".pad").nth(3).click()))
-    page.locator("#language").click()
-    assert page.locator("html").get_attribute("lang")=="en"
-    print("English title",page.locator("h2").inner_text())
-    b.close()
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
+
+options = webdriver.ChromeOptions()
+options.add_argument("--headless=new")
+options.add_argument("--no-sandbox")
+with webdriver.Chrome(options=options) as browser:
+    browser.get(sys.argv[1])
+    wait = WebDriverWait(browser, 15, poll_frequency=0.04)
+    pads = wait.until(lambda driver: driver.find_elements(By.CSS_SELECTOR, ".pad"))
+    assert len(pads) == 8
+    browser.execute_script("""
+        const connect = AudioWorkletNode.prototype.connect;
+        AudioWorkletNode.prototype.connect = function(dest) {
+          const probe = this.context.createAnalyser();
+          const values = new Float32Array(probe.fftSize);
+          connect.call(this, probe);
+          probe.connect(dest);
+          window.peak = 0;
+          setInterval(() => {
+            probe.getFloatTimeDomainData(values);
+            for (const x of values) window.peak = Math.max(window.peak, Math.abs(x));
+          }, 4);
+          return dest;
+        };
+    """)
+    pads[0].click()
+    wait.until(lambda d: d.execute_script("return window.peak > .001"))
+    print("Pad peak", browser.execute_script("return window.peak"))
+    browser.execute_async_script("setTimeout(arguments[0], 350)")
+    browser.execute_script("window.peak = 0")
+    browser.find_element(By.TAG_NAME, "body").send_keys("8")
+    wait.until(lambda d: d.execute_script("return window.peak > .001"))
+    print("Keyboard peak", browser.execute_script("return window.peak"))
+    browser.find_element(By.ID, "language").click()
+    assert browser.find_element(By.TAG_NAME, "html").get_attribute("lang") == "en"

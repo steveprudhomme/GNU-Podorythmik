@@ -30,7 +30,7 @@ jobs:
           pactl load-module module-null-sink sink_name=testboard
           pactl set-default-sink testboard
           python -m venv build/venv
-          build/venv/bin/pip install playwright==1.55.0
+          build/venv/bin/pip install selenium==4.31.0
           python -m http.server 8174 --directory build/site &
           build/venv/bin/python tests/web-browser.py http://localhost:8174/
       - uses: actions/upload-pages-artifact@v3
