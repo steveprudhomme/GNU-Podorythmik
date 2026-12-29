@@ -34,6 +34,7 @@ jobs:
           build/venv/bin/pip install selenium==4.31.0
           python -m http.server 8174 --directory build/site &
           build/venv/bin/python tests/web-browser.py http://localhost:8174/
+          build/venv/bin/python tests/web-browser.py http://localhost:8174/jouer/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/site

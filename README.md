@@ -2,7 +2,7 @@
 
 Jouez trois gestes avec 17 frappes de Philippe Jetté. Les touches **1, 2 et 3** ou les notes MIDI **60, 61 et 62** jouent le pied droit avant, le pied gauche et le pied droit arrière. [Cartographie MIDI](docs/midi.md)
 
-[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
+[Jouer dans le navigateur](https://steveprudhomme.github.io/GNU-Podorythmik/jouer/) · [Windows 0.4.0](https://github.com/steveprudhomme/GNU-Podorythmik/releases/tag/v0.4.0) · [English](README.en.md) · [Licence libre GPL-3.0-only](LICENSE)
 
 ## Jouer un premier coup dans Ardour
 

@@ -12,7 +12,9 @@ with webdriver.Chrome(options=options) as browser:
     browser.get(sys.argv[1])
     wait = WebDriverWait(browser, 15, poll_frequency=0.04)
     pads = wait.until(lambda driver: driver.find_elements(By.CSS_SELECTOR, ".pad"))
-    assert len(pads) == 3
+    assert [pad.find_element(By.TAG_NAME, "span").text for pad in pads] == [
+        "Pied droit avant", "Pied gauche", "Pied droit arrière"
+    ]
     browser.execute_script("""
         const connect = AudioWorkletNode.prototype.connect;
         AudioWorkletNode.prototype.connect = function(dest) {
