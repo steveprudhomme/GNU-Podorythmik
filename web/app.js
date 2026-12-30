@@ -4,7 +4,13 @@ const labels = {
   en: ["Compare Philippe Jetté’s recordings with a virtual wooden board using the same three strokes.", "Practice board", "Tap a pad or use keys 1 to 3.", "Left", "Right", "Heel", "Toe", "Flat", "Brush", "Connect a MIDI keyboard", "No MIDI inputs detected.", "MIDI inputs", "MIDI unavailable", "Audio unavailable"]
 };
 let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "fr";
-let context, startup, midi;
+let context, startup, midi, comparisonEngine;
+let audition = [], auditionRequest = 0;
+function endAudition() {
+  ++auditionRequest;
+  for (const source of audition) source.stop();
+  audition = [];
+}
 const gesture = {
   fr: ["Pied droit avant", "Pied gauche", "Pied droit arrière"],
   en: ["Right foot · front", "Left foot", "Right foot · back"]
@@ -78,6 +84,9 @@ function translate() {
   byId("room-label").textContent = lang === "fr" ? "Ambiance de pièce" : "Room ambience";
   document.documentElement.lang = lang === "fr" ? "fr-CA" : "en";
   transportLabel();
+  byId("compare-label").textContent = lang === "fr" ? "Comparer un geste" : "Compare a stroke";
+  byId("compare-hint").textContent = lang === "fr" ? "Écoutez la prise, puis la synthèse, au même niveau moyen et sans ambiance." : "Hear the recording, then synthesis, at matched average level with no room effect.";
+  [...byId("compare-buttons").children].forEach((button, i) => button.textContent = gesture[lang][i]);
   byId("tempo-default").textContent = lang === "fr" ? "Revenir à 133 BPM" : "Reset to 133 BPM";
   byId("pattern-info").textContent = lang === "fr"
     ? "Avant droit → gauche → arrière droit → 0 (silence). Quatre croches par cycle."
@@ -103,6 +112,9 @@ async function loadEngine() {
   const response = await fetch("./engine.wasm");
   if (!response.ok) throw Error("WASM " + response.status);
   const module = await WebAssembly.compile(await response.arrayBuffer());
+  comparisonEngine = new WebAssembly.Instance(module, {}).exports;
+  comparisonEngine._initialize?.();
+  comparisonEngine.setup(context.sampleRate, 73);
   const node = new AudioWorkletNode(context, "podorythmik", {
     numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: {module}
   });
@@ -167,16 +179,19 @@ async function readPattern() {
 byId("transport").onclick = async () => {
   const button = byId("transport");
   button.disabled = true;
+  endAudition();
   try {
     const node = await audio();
     if (!looping) pattern ??= await readPattern();
     looping = !looping;
+    for (const item of byId("compare-buttons").children) item.disabled = looping;
     node.port.postMessage({loop: looping ? pattern : null, bpm: tempo.valueAsNumber});
     transportLabel();
   } catch (error) { byId("status").textContent = labels[lang][13] + " · " + error.message; }
   finally { button.disabled = false; }
 };
 async function play(note, velocity = 100) {
+  endAudition();
   try {
     const node = await audio();
     node.port.postMessage({note, velocity});
@@ -195,6 +210,54 @@ document.addEventListener("keydown", e => {
   if (e.target === tempoField) return;
   if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-3]$/.test(e.key)) play(59 + Number(e.key));
 });
+// Render the two dry hits outside the worklet. Match the strongest 20 ms
+// stereo RMS window in each attack; use a common ceiling for both buffers.
+async function compareStroke(note) {
+  endAudition();
+  const request = auditionRequest;
+  try {
+    await audio();
+    if (request !== auditionRequest || looping) return;
+    const e = comparisonEngine, rate = context.sampleRate;
+    const views = [e.left_buffer(), e.right_buffer()].map(p => new Float32Array(e.memory.buffer, p, 128));
+    const pair = [0, 1].map(modal => {
+      e.modal(modal);
+      e.strike(note, 100);
+      const buffer = context.createBuffer(2, Math.ceil(rate * .85), rate);
+      const channels = [buffer.getChannelData(0), buffer.getChannelData(1)];
+      let peak = 0, sum = 0, loudest = 0;
+      const window = Math.round(rate * .020);
+      for (let start = 0; start < buffer.length; start += 128) {
+        const size = Math.min(128, buffer.length - start);
+        e.render(size);
+        for (let ch = 0; ch < 2; ++ch) channels[ch].set(views[ch].subarray(0, size), start);
+        for (let j = 0; j < size; ++j) {
+          const i = start + j, l = views[0][j], r = views[1][j];
+          peak = Math.max(peak, Math.abs(l), Math.abs(r));
+          sum += (l*l + r*r) / 2;
+          if ((i+1) % window === 0) { loudest = Math.max(loudest, Math.sqrt(sum/window)); sum = 0; }
+        }
+      }
+      return {buffer, peak, rms: Math.max(.0001, loudest)};
+    });
+    const level = Math.min(.12, ...pair.map(p => .85 * p.rms / Math.max(.0001, p.peak)));
+    const now = context.currentTime + .025;
+    pair.forEach(({buffer, rms}, i) => {
+      const source = context.createBufferSource(), gain = context.createGain();
+      source.buffer = buffer;
+      gain.gain.value = level / rms;
+      source.connect(gain).connect(context.destination);
+      audition.push(source);
+      source.start(now + i * .9);
+      source.onended = () => { source.disconnect(); gain.disconnect(); audition = audition.filter(s => s !== source); };
+    });
+  } catch (error) { byId("status").textContent = labels[lang][13] + " · " + error.message; }
+}
+for (let i = 0; i < 3; i++) {
+  const button = document.createElement("button");
+  button.onclick = () => compareStroke(60 + i);
+  byId("compare-buttons").append(button);
+}
 function connectInputs() {
   for (const input of midi.inputs.values()) input.onmidimessage = ({data}) => {
     const [status, note, velocity] = data;
