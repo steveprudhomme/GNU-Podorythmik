@@ -1,6 +1,6 @@
 # GNU Podorythmik
 
-Dans la démo Web, lancez le tic-et-tac et changez la **Source sonore** pendant la lecture. Les prises de Philippe Jetté sont sélectionnées au départ. Le modèle physique excite sept résonances amorties avec un contact différent pour chaque geste. Le changement prend effet à la prochaine frappe et laisse résonner la précédente.
+Dans la démo Web, lancez le tic-et-tac et changez la **Source sonore** pendant la lecture. Les prises de Philippe Jetté sont sélectionnées au départ. Le modèle physique combine des résonances amorties et un bruit de contact dosés séparément pour chaque geste à partir des prises. Le changement prend effet à la prochaine frappe et laisse résonner la précédente.
 
 Jouez trois gestes avec 17 frappes de Philippe Jetté. Les touches **1, 2 et 3** ou les notes MIDI **60, 61 et 62** jouent le pied droit avant, le pied gauche et le pied droit arrière. [Cartographie MIDI](docs/midi.md)
 

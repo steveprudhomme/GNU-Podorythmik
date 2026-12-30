@@ -1,6 +1,6 @@
 # GNU Podorythmik
 
-Start the tic-et-tac in the Web demo and change **Sound source** during playback. Philippe Jetté’s recordings are selected initially. The physical model excites seven damped resonances with a different contact for each stroke. Switching affects the next strike and lets the previous one ring out.
+Start the tic-et-tac in the Web demo and change **Sound source** during playback. Philippe Jetté’s recordings are selected initially. The physical model combines damped resonances and contact noise with weights fitted separately to the recordings for each stroke. Switching affects the next strike and lets the previous one ring out.
 
 Play three gestures with 17 shuffled recordings by Philippe Jetté. Use keys **1–3** or MIDI notes **60–62** for right front, left and right back. [MIDI reference](docs/midi.md)
 
