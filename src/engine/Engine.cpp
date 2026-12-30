@@ -24,9 +24,9 @@ Engine::Engine(double rate, unsigned seed) : expressionRng(seed ^ 7919u), rng(se
 void Engine::prepare(double rate) {
     rate = rate > 0 ? rate : 48000;
     step = 24000.0 / rate;
-    // Damped rotations model one board. Frequencies approximate peaks in the Jetté takes.
-    constexpr double hz[] = {92, 124, 198, 505, 626, 716, 880};
-    constexpr double decaySeconds[] = {.046, .052, .035, .024, .019, .016, .012};
+    // Damped rotations model one board. Modal weights and decay were fitted to early band energies in the Jetté takes.
+    constexpr double hz[] = {92, 124, 198, 505, 626, 716, 880, 1550, 2650};
+    constexpr double decaySeconds[] = {.1104, .1248, .084, .0576, .0456, .0384, .0288, .024, .0168};
     for (unsigned i = 0; i < board.size(); ++i) {
         const double radius = std::exp(-1 / (rate * decaySeconds[i]));
         const double angle = 6.28318530718 * hz[i] / rate;
@@ -91,12 +91,12 @@ void Engine::strike(unsigned note, unsigned velocity) noexcept {
     const bool gesture = note >= 60 && note <= 62;
     if (gesture && modalEnabled) {
         // Contact position changes how much energy enters each board mode.
-        constexpr float coupling[3][7] = {
-            {.10f, .08f, .07f, .025f, .025f, .09f, .08f},
-            {.06f, .11f, .02f, .055f, .115f, .025f, .14f},
-            {.03f, .065f, .02f, .09f, .105f, .085f, .015f}
+        constexpr float coupling[3][9] = {
+            {0, .083f, 0, .282f, 0, 0, 0, .068f, 0},
+            {0, .062f, 0, .183f, 0, 0, 0, .160f, 0},
+            {.027f, .025f, .005f, .140f, .003f, 0, 0, .138f, .084f}
         };
-        constexpr float hardness[] = {.09f, .12f, .05f};
+        constexpr float hardness[] = {.122f, .152f, .108f};
         const unsigned foot = note - 60;
         const float gain = velocity / 127.f;
         for (unsigned i = 0; i < board.size(); ++i)

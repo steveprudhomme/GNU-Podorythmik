@@ -48,7 +48,7 @@ private:
     std::minstd_rand rng;
     unsigned draw(unsigned gesture) noexcept;
     struct Mode { double cosine{}, sine{}, x{}, y{}; };
-    std::array<Mode, 7> board{};
+    std::array<Mode, 9> board{};
     bool modalEnabled{};
     float contact{}, contactDecay{};
     unsigned boardFrames{}, tailLength{};
