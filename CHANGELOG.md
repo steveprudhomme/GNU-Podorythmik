@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 0.10.0 - 2026-12-30
+
+- Faire agir le contact sur les résonances et comparer chaque geste en écoute sèche, prise puis synthèse, avant le tic-et-tac.
+
 ## 0.9.1 - 2026-12-30
 
 - Ajuster le timbre de chaque geste et la décroissance de la planche à partir de 14 prises. Comparer séparément D12, D11 et D10, réservées à la vérification. Sur les 200 premières millisecondes à pleine vélocité, l’écart quadratique moyen des niveaux par bande et par fenêtre passe respectivement de 16,4 à 5,6 dB, de 12,6 à 4,4 dB et de 11,8 à 4,8 dB dans la simulation hors ligne. La validation perceptive reste à faire.

@@ -33,3 +33,10 @@ Prototyper une réverbération stéréo courte, commune aux trois gestes. Envoye
 **Validation.** Comparer le son direct et l’ambiance au même niveau perçu, au casque et sur enceintes. À 133 BPM, distinguer chaque attaque et percevoir la pause du tic-et-tac. Vérifier la continuité lors du réglage et le coût du traitement à 44,1 et 48 kHz dans le navigateur et dans Ardour.
 
 Les versions de ces jalons seront attribuées après validation.
+
+## Attaque et comparaison des gestes — 0.10.0
+
+- Prototype réalisé : aligner les 17 prises au premier franchissement de 6 % du maximum. Mesurer les 30 premières millisecondes par fenêtres de 2 ms. La médiane du centre de la fenêtre la plus forte est de 13 ms (droit avant), 7 ms (gauche) et 1 ms (droit arrière).
+- Exciter la planche par une courte impulsion de pression et un contact irrégulier dont l’enveloppe suit les mesures de chaque groupe. La durée varie légèrement entre les coups. Aucun second impact explicite à ce stade.
+- Écoute comparative : choisir un geste à l’arrêt pour entendre la prise puis la synthèse au niveau efficace ajusté, sans ambiance. Ensuite, lancer le tic-et-tac et alterner la source.
+- Validation à l’oreille à faire : reconnaître les trois gestes au casque, vérifier la netteté du premier contact, puis comparer le mouvement de la boucle à 133 BPM.
