@@ -50,7 +50,10 @@ private:
     struct Mode { double cosine{}, sine{}, x{}, y{}; };
     std::array<Mode, 9> board{};
     bool modalEnabled{};
-    float contact{}, contactDecay{};
+    struct Contact { double phase{}, step{}, width{}; float gain{}; };
+    std::array<Contact, 3> contacts{};
+    double binsPerFrame{};
+    float noiseForce{};
     unsigned boardFrames{}, tailLength{};
     std::uint32_t noiseState{17};
     unsigned nextVoice{};

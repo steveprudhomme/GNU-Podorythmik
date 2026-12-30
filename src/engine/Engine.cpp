@@ -4,6 +4,19 @@
 #include "Jette.hpp"
 
 namespace podo {
+namespace {
+constexpr float coupling[3][9] = {
+    {0, .083f, 0, .282f, 0, 0, 0, .068f, 0},
+    {0, .062f, 0, .183f, 0, 0, 0, .160f, 0},
+    {.027f, .025f, .005f, .140f, .003f, 0, 0, .138f, .084f}
+};
+// Median normalized RMS in 2 ms bins, aligned to 6% of each take's peak.
+constexpr float attackEnvelope[3][15] = {
+    {0.938f, 0.618f, 0.634f, 0.565f, 0.795f, 0.611f, 0.969f, 0.627f, 0.335f, 0.676f, 0.704f, 0.630f, 0.570f, 0.562f, 0.508f},
+    {0.731f, 0.660f, 0.844f, 0.553f, 0.819f, 0.525f, 0.672f, 0.620f, 0.560f, 0.559f, 0.461f, 0.440f, 0.557f, 0.456f, 0.461f},
+    {1.000f, 0.569f, 0.642f, 0.561f, 0.604f, 0.690f, 0.725f, 0.649f, 0.681f, 0.645f, 0.557f, 0.423f, 0.546f, 0.568f, 0.568f}
+};
+}
 Engine::Engine(double rate, unsigned seed) : expressionRng(seed ^ 7919u), rng(seed) {
     // Synthetic calibration taps at 24 kHz. Build once, outside the audio callback.
     for (unsigned key = 0; key < bank.size(); ++key) {
@@ -34,7 +47,8 @@ void Engine::prepare(double rate) {
         board[i].sine = radius * std::sin(angle);
     }
     tailLength = static_cast<unsigned>(std::ceil(rate * .8));
-    contactDecay = static_cast<float>(std::exp(-1 / (rate * .0018)));
+    binsPerFrame = 500.0 / rate;
+    noiseForce = static_cast<float>(0.021 * std::sqrt(44100.0 / rate));
     constexpr double seconds[] = {0.0113, 0.0179, 0.0237, 0.0311};
     for (unsigned i = 0; i < delays.size(); ++i) {
         auto& d = delays[i];
@@ -57,7 +71,7 @@ void Engine::reset() noexcept {
         d.pos = 0;
     }
     for (auto& mode : board) mode.x = mode.y = 0;
-    contact = 0;
+    contacts = {};
     boardFrames = 0;
     voices = {};
     rotation = {};
@@ -90,18 +104,10 @@ void Engine::strike(unsigned note, unsigned velocity) noexcept {
     }
     const bool gesture = note >= 60 && note <= 62;
     if (gesture && modalEnabled) {
-        // Contact position changes how much energy enters each board mode.
-        constexpr float coupling[3][9] = {
-            {0, .083f, 0, .282f, 0, 0, 0, .068f, 0},
-            {0, .062f, 0, .183f, 0, 0, 0, .160f, 0},
-            {.027f, .025f, .005f, .140f, .003f, 0, 0, .138f, .084f}
-        };
-        constexpr float hardness[] = {.122f, .152f, .108f};
         const unsigned foot = note - 60;
-        const float gain = velocity / 127.f;
-        for (unsigned i = 0; i < board.size(); ++i)
-            board[i].y -= gain * coupling[foot][i];
-        contact += hardness[foot] * gain * gain;
+        constexpr double widthBins[] = {.21, .18, .14};
+        const double variation = .95 + .1 * double(expressionRng()) / expressionRng.max();
+        contacts[foot] = {0, binsPerFrame / variation, widthBins[foot], velocity / 127.f};
         boardFrames = tailLength;
         return;
     }
@@ -152,9 +158,26 @@ void Engine::render(float* left, float* right, unsigned frames) noexcept {
         }
         if (boardFrames) {
             --boardFrames;
-            noiseState = 1664525u * noiseState + 1013904223u;
-            float wood = contact * (float(noiseState >> 8) / 8388608.f - 1.f);
-            contact = contact < 1e-12f ? 0.f : contact * contactDecay;
+            float wood = 0;
+            for (unsigned foot = 0; foot < contacts.size(); ++foot) {
+                auto& hit = contacts[foot];
+                if (!hit.gain) continue;
+                const unsigned bin = static_cast<unsigned>(hit.phase);
+                const float a = attackEnvelope[foot][bin];
+                const float b = bin < 14 ? attackEnvelope[foot][bin + 1] : 0.f;
+                const float envelope = a + (b - a) * static_cast<float>(hit.phase - bin);
+                noiseState = 1664525u * noiseState + 1013904223u;
+                const float grit = envelope * (float(noiseState >> 8) / 8388608.f - 1.f);
+                // Integrated triangular pressure pulse, followed by irregular contact.
+                const double u = hit.phase / hit.width;
+                const double pulse = u < 1 ? 4 * std::min(u, 1-u) * hit.step / hit.width : 0;
+                const double force = hit.gain * (pulse + noiseForce * grit);
+                for (unsigned i = 0; i < board.size(); ++i)
+                    board[i].y -= force * coupling[foot][i];
+                wood += .095f * hit.gain * grit;
+                hit.phase += hit.step;
+                if (hit.phase >= 15) hit.gain = 0;
+            }
             for (auto& mode : board) {
                 const double next = mode.cosine * mode.x - mode.sine * mode.y;
                 mode.y = mode.sine * mode.x + mode.cosine * mode.y;
