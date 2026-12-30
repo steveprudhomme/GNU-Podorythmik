@@ -30,6 +30,23 @@ with webdriver.Chrome(options=options) as browser:
           return dest;
         };
     """)
+    browser.execute_script("""
+        window.auditions = [];
+        const start = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function(time) {
+          const samples = this.buffer.getChannelData(0);
+          window.auditions.push([time, samples.some(x => Math.abs(x) > .002)]);
+          return start.call(this, time);
+        };
+    """)
+    compare = browser.find_elements(By.CSS_SELECTOR, "#compare-buttons button")
+    assert len(compare) == 3
+    for i, button in enumerate(compare):
+        button.click()
+        wait.until(lambda d: d.execute_script("return window.auditions.length") == 2*(i+1))
+    entries = browser.execute_script("return window.auditions")
+    assert all(hit[1] for hit in entries)
+    assert all(abs(entries[i+1][0]-entries[i][0]-.9) < .001 for i in (0, 2, 4))
     pads[0].click()
     wait.until(lambda d: d.execute_script("return window.peak > .001"))
     print("Pad peak", browser.execute_script("return window.peak"))
